@@ -7,15 +7,15 @@
 
 ## 🌈 Themes
 
-| #   | Name                  | CSS Class             | Accent               | Background             | Best For                                     | VR Baseline                                                                                |
-| --- | --------------------- | --------------------- | -------------------- | ---------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 1   | **True Black (OLED)** | `theme-black`         | Warm gold `#c8a87a`  | Pure black `#000`      | OLED TVs — deep blacks, zero backlight bleed | [black-tv](../tests/e2e/visual-regression.spec.ts-snapshots/black-tv-chromium-win32.png)   |
-| 2   | **Ocean Blue**        | `theme-blue`          | Sky blue `#82b8d8`   | Deep navy `#0c1824`    | Default — calm, easy on the eyes             | [blue-tv](../tests/e2e/visual-regression.spec.ts-snapshots/blue-tv-chromium-win32.png)     |
-| 3   | **Forest Green**      | `theme-matrix`        | Soft green `#86c490` | Dark forest `#0e1a10`  | Nature vibe, hacker aesthetic                | [matrix-tv](../tests/e2e/visual-regression.spec.ts-snapshots/matrix-tv-chromium-win32.png) |
-| 4   | **Amber Glow**        | `theme-amber`         | Warm amber `#c8a07c` | Dark brown `#18120a`   | Night mode, warm tint, retro feel            | [amber-tv](../tests/e2e/visual-regression.spec.ts-snapshots/amber-tv-chromium-win32.png)   |
-| 5   | **Purple Dusk**       | `theme-purple`        | Lavender `#b8aad4`   | Deep purple `#140e1e`  | Evening vibes, creative setup                | [purple-tv](../tests/e2e/visual-regression.spec.ts-snapshots/purple-tv-chromium-win32.png) |
-| 6   | **Rose Night**        | `theme-rose`          | Soft rose `#c08898`  | Dark crimson `#180a0e` | Romantic aesthetic, warm accent              | [rose-tv](../tests/e2e/visual-regression.spec.ts-snapshots/rose-tv-chromium-win32.png)     |
-| 7   | **High Contrast**     | `theme-high-contrast` | Yellow `#ffdd00`     | Pure black `#000`      | Accessibility (WCAG AAA), vision impairments | _(VR pending — no snapshot yet)_                                                           |
+| #   | Name              | CSS Class             | Accent               | Background             | Best For                                     | VR Baseline                                                                                |
+| --- | ----------------- | --------------------- | -------------------- | ---------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1   | **Doomsday**      | `theme-black`         | Doom green `#4fd68a` | Near-black `#050806`   | Default — OLED TVs, Avengers: Doomsday look  | [black-tv](../tests/e2e/visual-regression.spec.ts-snapshots/black-tv-chromium-win32.png)   |
+| 2   | **Ocean Blue**    | `theme-blue`          | Sky blue `#82b8d8`   | Deep navy `#0c1824`    | Default — calm, easy on the eyes             | [blue-tv](../tests/e2e/visual-regression.spec.ts-snapshots/blue-tv-chromium-win32.png)     |
+| 3   | **Forest Green**  | `theme-matrix`        | Soft green `#86c490` | Dark forest `#0e1a10`  | Nature vibe, hacker aesthetic                | [matrix-tv](../tests/e2e/visual-regression.spec.ts-snapshots/matrix-tv-chromium-win32.png) |
+| 4   | **Amber Glow**    | `theme-amber`         | Warm amber `#c8a07c` | Dark brown `#18120a`   | Night mode, warm tint, retro feel            | [amber-tv](../tests/e2e/visual-regression.spec.ts-snapshots/amber-tv-chromium-win32.png)   |
+| 5   | **Purple Dusk**   | `theme-purple`        | Lavender `#b8aad4`   | Deep purple `#140e1e`  | Evening vibes, creative setup                | [purple-tv](../tests/e2e/visual-regression.spec.ts-snapshots/purple-tv-chromium-win32.png) |
+| 6   | **Rose Night**    | `theme-rose`          | Soft rose `#c08898`  | Dark crimson `#180a0e` | Romantic aesthetic, warm accent              | [rose-tv](../tests/e2e/visual-regression.spec.ts-snapshots/rose-tv-chromium-win32.png)     |
+| 7   | **High Contrast** | `theme-high-contrast` | Yellow `#ffdd00`     | Pure black `#000`      | Accessibility (WCAG AAA), vision impairments | _(VR pending — no snapshot yet)_                                                           |
 
 > **VR baselines** are stored in `tests/e2e/visual-regression.spec.ts-snapshots/` and updated by
 > running `npx playwright test tests/e2e/visual-regression.spec.ts --update-snapshots`.
@@ -24,12 +24,12 @@
 
 ## 🎨 Per-Theme Visual Properties
 
-### 1. True Black (OLED) — `theme-black`
+### 1. Doomsday — `theme-black`
 
-Pure `#000000` background eliminates backlight bleed on OLED displays (LG OLED C series,
-Samsung QD-OLED, Sony Bravia). Cards appear to float on the screen. Warm gold accents
-(`#c8a87a`) create a premium, minimalist aesthetic. Ideal for home-theater setups with
-ambient lighting off.
+A near-black `#050806` background with Latverian green accents (`#4fd68a`), steel-grey
+text and a thin gold top edge on every card. A green glow rises from the bottom of the
+screen, and the ticker label uses a deep-green gradient. The class name stays `theme-black`
+so saved configs keep working. Deep blacks suit OLED TVs with ambient lighting off.
 
 ### 2. Ocean Blue — `theme-blue` _(Default)_
 

@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 
@@ -100,30 +100,33 @@ const removeCrossOrigin: Plugin = {
  *
  * Zero-dep: uses Node's built-in `node:crypto`. No runtime cost — the hash
  * is embedded in the served HTML and verified by the browser before exec.
+ *
+ * Hashes are computed from the files written to disk (writeBundle), because
+ * Vite rewrites chunk code (preload helpers) after generateBundle hooks run;
+ * hashing `chunk.code` there produced digests that did not match the served
+ * bytes and made the browser block the entry script.
  */
 const injectSri: Plugin = {
   name: "inject-sri",
   apply: "build",
   enforce: "post",
-  generateBundle(_options, bundle): void {
+  writeBundle(options, bundle): void {
     if (isLocalBuild) return;
+    const outDir = options.dir;
+    if (!outDir) return;
     const integrityByFile = new Map<string, string>();
-    for (const [fileName, asset] of Object.entries(bundle)) {
-      let payload: string | Uint8Array | null = null;
-      if (asset.type === "chunk") {
-        payload = asset.code;
-      } else if (asset.type === "asset") {
-        payload = typeof asset.source === "string" ? asset.source : (asset.source as Uint8Array);
-      }
-      if (payload === null) continue;
-      const digest = createHash("sha384").update(payload).digest("base64");
+    for (const fileName of Object.keys(bundle)) {
+      if (fileName === "index.html" || fileName.endsWith(".map")) continue;
+      const digest = createHash("sha384")
+        .update(readFileSync(join(outDir, fileName)))
+        .digest("base64");
       integrityByFile.set(fileName, `sha384-${digest}`);
     }
-    const html = bundle["index.html"];
-    if (!html || html.type !== "asset" || typeof html.source !== "string") return;
+    const htmlPath = join(outDir, "index.html");
+    const source = readFileSync(htmlPath, "utf-8");
     const stripBase = (url: string): string =>
       url.replace(/^\/FamilyDashBoard\//, "").replace(/^\.\//, "");
-    let updated = html.source.replace(
+    let updated = source.replace(
       /<script([^>]*?)\ssrc="([^"]+)"([^>]*)>/g,
       (match, before: string, src: string, after: string) => {
         if (/\sintegrity=/.test(match)) return match;
@@ -141,7 +144,7 @@ const injectSri: Plugin = {
         return `<link${before} rel="stylesheet"${mid} href="${href}" integrity="${sri}"${after}>`;
       },
     );
-    html.source = updated;
+    writeFileSync(htmlPath, updated);
   },
 };
 

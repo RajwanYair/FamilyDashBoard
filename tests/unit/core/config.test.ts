@@ -533,7 +533,7 @@ describe("Config — migrateConfig v2→v3 ", () => {
   });
 
   it("CONFIG_VERSION constant is 5", () => {
-    expect(CONFIG_VERSION).toBe(12);
+    expect(CONFIG_VERSION).toBe(13);
   });
 
   it("DEFAULT_CONFIG has all v3 fields with correct defaults", () => {
@@ -1030,7 +1030,7 @@ describe("Config — migrateConfig v9→v10 (animLevel)", () => {
   });
 
   it("CONFIG_VERSION is 10", () => {
-    expect(CONFIG_VERSION).toBe(12);
+    expect(CONFIG_VERSION).toBe(13);
   });
 
   it("migrates v0 all the way to v10 including animLevel", () => {
@@ -1061,6 +1061,30 @@ describe("Config — migrateConfig v10→v11 (countdownCard2 defaults)", () => {
   it("DEFAULT_CONFIG has countdownCard2 pre-set", () => {
     expect(DEFAULT_CONFIG.countdownCard2Date).toBe("2026-06-19");
     expect(DEFAULT_CONFIG.countdownCard2Title).toBe("ספירת הגומר");
+  });
+});
+
+describe("Config — migrateConfig v12→v13 (Doomsday countdown)", () => {
+  it("points the primary countdown at Thursday 2026-12-17 19:00", () => {
+    const result = migrateConfig({
+      configVersion: 12,
+      countdownCardDate: "2027-01-01",
+      countdownCardTitle: "old",
+      countdownCardRecurrence: "annual",
+    } as Parameters<typeof migrateConfig>[0]);
+    expect(result.configVersion).toBe(CONFIG_VERSION);
+    expect(result.countdownCardDate).toBe("2026-12-17");
+    expect(result.countdownCardTime).toBe("19:00");
+    expect(result.countdownCardTitle).toContain("Doomsday");
+    expect(result.countdownCardRecurrence).toBe("");
+  });
+
+  it("does not touch configs already at v13", () => {
+    const result = migrateConfig({
+      configVersion: 13,
+      countdownCardDate: "2027-01-01",
+    } as Parameters<typeof migrateConfig>[0]);
+    expect(result.countdownCardDate).toBe("2027-01-01");
   });
 });
 

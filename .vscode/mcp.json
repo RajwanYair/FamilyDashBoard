@@ -7,20 +7,31 @@
         },
         "fetch": {
             "type": "stdio",
-            "command": "npx",
-            "args": ["-y", "@modelcontextprotocol/server-fetch@latest"],
+            "command": "uvx",
+            "args": ["mcp-server-fetch"],
+            "env": {
+                "PYTHONIOENCODING": "utf-8",
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "description": "HTTP client for testing dashboard data sources (Open-Meteo, Hebcal, Yahoo, CoinGecko). GET/POST with headers."
         },
         "filesystem": {
             "type": "stdio",
-            "command": "npx",
+            "command": "cmd",
             "args": [
+                "/c",
+                "npx",
                 "-y",
                 "@modelcontextprotocol/server-filesystem@latest",
                 "${workspaceFolder}",
                 "--exclude",
                 "node_modules,.git,dist,coverage,test-results"
             ],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "description": "Workspace-scoped file ops — coverage reports, test outputs, configs, build artifacts. Heavy directories excluded."
         },
         "gitkraken": {
@@ -30,9 +41,25 @@
         },
         "playwright": {
             "type": "stdio",
-            "command": "npx",
-            "args": ["-y", "@microsoft/mcp-server-playwright"],
+            "command": "cmd",
+            "args": ["/c", "npx", "-y", "@playwright/mcp@latest"],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "description": "Browser automation, visual debugging, screenshot capture, and E2E interaction directly in chat."
+        },
+        "chrome-devtools": {
+            "type": "stdio",
+            "command": "cmd",
+            "args": ["/c", "npx", "-y", "chrome-devtools-mcp@latest", "--isolated"],
+            "description": "Performance traces, network and console inspection, and device emulation for TV and phone layouts."
+        },
+        "context7": {
+            "type": "stdio",
+            "command": "cmd",
+            "args": ["/c", "npx", "-y", "@upstash/context7-mcp@latest"],
+            "description": "Current library docs (Vite, Vitest, Playwright, Hono, Valibot) so version-specific APIs are not guessed."
         },
         "cloudflare": {
             "type": "streamableHttp",
@@ -41,14 +68,22 @@
         },
         "memory": {
             "type": "stdio",
-            "command": "npx",
-            "args": ["-y", "@modelcontextprotocol/server-memory@latest"],
+            "command": "cmd",
+            "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-memory@latest"],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "description": "Persistent knowledge graph for project decisions, patterns, and cross-session context."
         },
         "sequential-thinking": {
             "type": "stdio",
-            "command": "npx",
-            "args": ["-y", "@modelcontextprotocol/server-sequential-thinking@latest"],
+            "command": "cmd",
+            "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-sequential-thinking@latest"],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "description": "Step-by-step reasoning for complex debugging, architecture decisions, and multi-factor analysis."
         }
     }

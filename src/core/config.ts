@@ -220,6 +220,18 @@ export function migrateConfig(raw: Partial<DashboardConfig>): Partial<DashboardC
     diagLog("[config] migrated v11 → v12: weatherUsTravelMode defaulted to false");
   }
 
+  // v12 → v13: primary countdown points at the Avengers: Doomsday screening (Thu 17 Dec 2026, 19:00).
+  if (version < 13) {
+    cfg.countdownCardTitle = DEFAULT_CONFIG.countdownCardTitle;
+    cfg.countdownCardDate = DEFAULT_CONFIG.countdownCardDate;
+    cfg.countdownCardTime = DEFAULT_CONFIG.countdownCardTime;
+    cfg.countdownCardDoneMsg = DEFAULT_CONFIG.countdownCardDoneMsg;
+    cfg.countdownCardRecurrence = "";
+    cfg.countdownCardStartDate = "";
+    cfg.configVersion = 13;
+    diagLog("[config] migrated v12 → v13: primary countdown set to Doomsday");
+  }
+
   return cfg;
 }
 

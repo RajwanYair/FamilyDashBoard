@@ -21,7 +21,7 @@
  */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -59,13 +59,29 @@ function runTests() {
       }
     }
 
-    const cmd = `npx vitest run --reporter=json --outputFile="${BENCHMARK_JSON}"`;
     // stderr inherited so real failures surface; stdout ignored to avoid mixing
     // the JSON reporter's stdout with our progress output.
-    const child = spawn(cmd, [], {
+    const npmArguments = [
+      "exec",
+      "--no",
+      "--",
+      "vitest",
+      "run",
+      "--reporter=json",
+      `--outputFile=${BENCHMARK_JSON}`,
+    ];
+    const npmExecutable = process.platform === "win32" ? process.execPath : "npm";
+    const childArguments =
+      process.platform === "win32"
+        ? [
+            process.env.npm_execpath ??
+              join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js"),
+            ...npmArguments,
+          ]
+        : npmArguments;
+    const child = spawn(npmExecutable, childArguments, {
       cwd: PROJECT_ROOT,
       stdio: ["ignore", "ignore", "inherit"],
-      shell: true,
       windowsHide: true,
     });
 

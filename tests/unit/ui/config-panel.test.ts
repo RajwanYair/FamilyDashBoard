@@ -196,7 +196,10 @@ describe("Config Panel — populateForm (via openConfigPanel)", () => {
   });
 
   it("populates countdown card title from config", () => {
-    localStorage.setItem("dash_v2_config", JSON.stringify({ countdownCardTitle: "יום הולדת" }));
+    localStorage.setItem(
+      "dash_v2_config",
+      JSON.stringify({ configVersion: 13, countdownCardTitle: "יום הולדת" }),
+    );
     mod.openConfigPanel();
     expect((document.getElementById("cfg-cd-card-title") as HTMLInputElement)?.value).toBe(
       "יום הולדת",
@@ -204,7 +207,10 @@ describe("Config Panel — populateForm (via openConfigPanel)", () => {
   });
 
   it("populates countdown card date from config", () => {
-    localStorage.setItem("dash_v2_config", JSON.stringify({ countdownCardDate: "2027-06-15" }));
+    localStorage.setItem(
+      "dash_v2_config",
+      JSON.stringify({ configVersion: 13, countdownCardDate: "2027-06-15" }),
+    );
     mod.openConfigPanel();
     expect((document.getElementById("cfg-cd-card-date") as HTMLInputElement)?.value).toBe(
       "2027-06-15",

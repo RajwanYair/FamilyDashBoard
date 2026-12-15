@@ -12,7 +12,9 @@ import { test, expect, SEL } from "./fixtures";
 test.describe("Persistence — theme", () => {
   test("theme chosen via T key survives reload", async ({ dashboardPage }) => {
     const before = await dashboardPage.evaluate(
-      () => document.documentElement.dataset["theme"] ?? "",
+      () =>
+        Array.from(document.body.classList).find((className) => className.startsWith("theme-")) ??
+        "",
     );
     await dashboardPage.keyboard.press("t");
     await dashboardPage.waitForFunction(
@@ -21,7 +23,9 @@ test.describe("Persistence — theme", () => {
       { timeout: 2_000 },
     );
     const afterSwitch = await dashboardPage.evaluate(
-      () => document.documentElement.dataset["theme"] ?? "",
+      () =>
+        Array.from(document.body.classList).find((className) => className.startsWith("theme-")) ??
+        "",
     );
 
     await dashboardPage.reload({ waitUntil: "domcontentloaded" });
@@ -30,9 +34,16 @@ test.describe("Persistence — theme", () => {
       SEL.card,
       { timeout: 8_000 },
     );
+    await dashboardPage.waitForFunction(
+      (expected) => Array.from(document.body.classList).some((className) => className === expected),
+      afterSwitch,
+      { timeout: 2_000 },
+    );
 
     const afterReload = await dashboardPage.evaluate(
-      () => document.documentElement.dataset["theme"] ?? "",
+      () =>
+        Array.from(document.body.classList).find((className) => className.startsWith("theme-")) ??
+        "",
     );
     expect(afterReload).toBe(afterSwitch);
   });
@@ -48,6 +59,11 @@ test.describe("Persistence — collapsed cards", () => {
     const wasCollapsed = (await card.getAttribute("class"))?.includes("collapsed") ?? false;
     await btn.click();
     const nowCollapsed = !wasCollapsed;
+    if (nowCollapsed) {
+      await expect(card).toHaveClass(/\bcollapsed\b/);
+    } else {
+      await expect(card).not.toHaveClass(/\bcollapsed\b/);
+    }
 
     await dashboardPage.reload({ waitUntil: "domcontentloaded" });
     const reloadedCard = dashboardPage.locator(`[data-card-id="${cardId}"]`).first();

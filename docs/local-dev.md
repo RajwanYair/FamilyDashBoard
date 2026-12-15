@@ -15,7 +15,7 @@ The repository has a local development-tool install. Use the parent `MyScripts/`
 ```powershell
 # Run from FamilyDashBoard for standalone setup
 cd "C:\GitHub\FamilyDashBoard"
-npm ci
+npm ci --ignore-scripts
 ```
 
 The shared installation remains available from the parent directory:
@@ -25,7 +25,32 @@ cd "C:\Users\ryair\OneDrive - Intel Corporation\Documents\MyScripts"
 npm install
 ```
 
-The two installs use the same pinned tool versions. Do not copy `node_modules` between them.
+The two installs use the same pinned tool versions. Do not copy `node_modules` between them. Keep the root `package-lock.json` committed. Worker dependencies are installed separately with `npm ci --ignore-scripts` from `worker/`.
+
+### Local Hardware Profile
+
+VS Code workspace settings are tuned for the development workstation's Intel
+Core Ultra 7 155H (22 logical CPUs, 32 GB RAM, Intel Arc Graphics, and Intel
+AI Boost). Integrated terminals, debug launches, and local stdio MCP servers
+receive a 6144 MB Node heap ceiling and a 22-thread libuv pool. Terminal GPU
+acceleration is enabled, and the TypeScript language server may use up to 8192
+MB.
+
+Vitest detects Node's `availableParallelism()` but keeps the repository's
+benchmark-safe default cap of 8 forks. Use the full local CPU for a profiling
+run with:
+
+```powershell
+$env:FDB_MAX_FORKS = "22"
+npm test
+```
+
+GitHub Copilot Chat model inference and the GitHub, GitKraken, and Cloudflare
+MCP endpoints execute remotely; VS Code cannot redirect those models to the
+local GPU or NPU. The machine exposes Intel AI Boost, but this project has no
+local NPU-capable runtime enabled. WebNN remains tracked under
+[ADR-063](adr/ADR-063-webnn-tracking.md) and must not be enabled as an
+experimental test flag.
 
 ---
 
@@ -33,7 +58,7 @@ The two installs use the same pinned tool versions. Do not copy `node_modules` b
 
 ```powershell
 cd FamilyDashBoard
-npx vite
+npm run dev
 ```
 
 Open <http://localhost:5173> in Chrome.
@@ -56,7 +81,7 @@ Use this to verify the exact production build before tagging a release.
 ```powershell
 cd FamilyDashBoard
 npm run build        # tsc -b && vite build --base /FamilyDashBoard/
-npx vite preview     # serves dist/ at http://localhost:4173
+npm run preview      # serves dist/ at http://localhost:4173
 ```
 
 Open <http://localhost:4173/FamilyDashBoard/>.
@@ -149,7 +174,7 @@ sequence:
 
    ```powershell
    cd FamilyDashBoard
-   npx vite
+   npm run dev
    ```
 
    The `stripDevCsp` Vite plugin (see `vite.config.ts`, `apply: "serve"`) removes
@@ -189,7 +214,7 @@ sequence:
 
 | Problem                       | Fix                                                                                                                                                                                                      |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx: not found`              | Run from `MyScripts/` first: `cd ..\; npm install`                                                                                                                                                       |
+| `npm exec` cannot find a tool | Run `npm ci --ignore-scripts` from the repository root                                                                                                                                                   |
 | Cards show "Loading…" forever | Cloudflare Worker may be down — check <https://github.com/RajwanYair/FamilyDashBoard/actions>                                                                                                            |
 | Blank screen on `file://`     | Use `npm run build:local`, not `npm run build`                                                                                                                                                           |
 | SW not updating               | DevTools → Application → Service Workers → "Update on reload"                                                                                                                                            |
@@ -203,7 +228,7 @@ sequence:
 All common workflows are wired as VS Code tasks (`Ctrl+Shift+B`):
 
 - **✅ Check All** — `npm run check` (full quality gate)
-- **🚀 Dev Server** — `npx vite`
-- **🔬 Vitest: Run All Tests** — `npx vitest run`
+- **🚀 Dev Server** — `npm run dev`
+- **🔬 Vitest: Run All Tests** — `npm exec --no -- vitest run`
 - **🏗️ Build: GitHub Pages** — `npm run build`
 - **🏗️ Build: Local file://** — `npm run build:local`

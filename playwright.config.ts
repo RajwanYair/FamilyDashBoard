@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
  * FamilyDashBoard — Playwright Configuration
  *
  * E2E tests live in tests/e2e/.
- * Run locally: npx playwright test
- * Run in CI:   npx playwright test --reporter=github
+ * Run locally: npm exec --no -- playwright test
+ * Run in CI:   npm exec --no -- playwright test --reporter=github
  *
  * Intermediate artefacts (test-results/, playwright-report/) are written to
  * $TEMP/fdb-dev/playwright so the project directory stays clean.
@@ -44,6 +44,15 @@ export default defineConfig({
 
   use: {
     baseURL: "http://localhost:3000",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: "http://localhost:3000",
+          localStorage: [{ name: "dash_tour_seen", value: "1" }],
+        },
+      ],
+    },
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     // 1920×1080 — TV resolution target (overridden per project as needed)
@@ -137,7 +146,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: "npx vite",
+    command: "npm exec --no -- vite",
     url: "http://localhost:3000/FamilyDashBoard/",
     reuseExistingServer: !process.env["CI"],
     timeout: 30_000,

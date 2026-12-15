@@ -373,9 +373,9 @@
             "detail": "Run coverage with output to $TEMP (not in workspace)"
         },
         {
-            "label": "🔧 Repair Shared Toolchain Resolution",
+            "label": "🔧 Repair Local Toolchain",
             "type": "shell",
-            "command": "$ErrorActionPreference = 'Stop'; $repo = (Get-Location).Path; $shared = Join-Path $HOME 'OneDrive - Intel Corporation\\Documents\\MyScripts\\node_modules'; $local = Join-Path $repo 'node_modules'; if (-not (Test-Path $shared)) { throw \"Shared node_modules not found: $shared\" }; if (-not (Test-Path $local)) { New-Item -ItemType Junction -Path $local -Target $shared | Out-Null }; Write-Host \"Resolution junction: $local -> $shared\"; npm exec -- tsc --noEmit; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm exec -- vitest run tests/unit/core/freshness.test.ts --reporter=dot; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }",
+            "command": "$ErrorActionPreference = 'Stop'; npm ci --ignore-scripts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm exec --no -- tsc --noEmit; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm exec --no -- vitest run tests/unit/core/freshness.test.ts --reporter=dot; exit $LASTEXITCODE",
             "isBackground": false,
             "problemMatcher": [],
             "group": "build"
@@ -395,6 +395,134 @@
             "isBackground": false,
             "problemMatcher": [],
             "group": "test"
+        },
+        {
+            "label": "S01-R1 focused video-news validation",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Stop'; npm exec -- vitest run tests/unit/cards/video-news.test.ts --pool=threads --maxWorkers=1 --reporter=dot; exit $LASTEXITCODE",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "S01-R1 formatting and state check",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Stop'; npm exec -- prettier --check tests/unit/cards/video-news.test.ts docs/local-dev.md docs/ROADMAP.md; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git status --short --branch; git diff --check; gh issue list --state open --search 'S01-R1 no-live-network' --limit 5 --json number,title,state,url; gh branch --help | Out-Null",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "S01-R1 create tracking",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Stop'; $issue = gh issue create --title 'S01-R1: add no-live-network video fixture' --body 'Implement the S01-R1 determinism fixture for video-news initialization. Prove that channel iframe URLs are represented without triggering live network navigation, preserve existing channel behavior, and document the focused validation evidence. Acceptance: no external iframe requests during the focused suite, no unexpected console errors, and existing video-news assertions remain intact.'; Write-Output $issue; git switch -c test/s01-r1-video-network-fixture; git status --short --branch",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "S01-R1 focused lint",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Stop'; npm exec -- eslint tests/unit/cards/video-news.test.ts --max-warnings 0; exit $LASTEXITCODE",
+            "isBackground": false,
+            "problemMatcher": ["$eslint-stylish"],
+            "group": "test"
+        },
+        {
+            "label": "S01-R1 roadmap formatting",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Stop'; npm exec -- prettier --check docs/ROADMAP.md; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git diff --check; exit $LASTEXITCODE",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "S01-R2 worker audit probe",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Continue'; Push-Location worker; npm audit --audit-level=moderate; $code = $LASTEXITCODE; Pop-Location; Write-Output \"WORKER_AUDIT_EXIT=$code\"; exit 0",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "S01-R2 repair Worker audit lock",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Stop'; Push-Location worker; npm audit fix --package-lock-only --ignore-scripts; if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE; Pop-Location; exit $code }; npm ci --ignore-scripts; if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE; Pop-Location; exit $code }; npm audit --audit-level=moderate; $code = $LASTEXITCODE; Pop-Location; Write-Output \"WORKER_AUDIT_EXIT=$code\"; exit $code",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "S01-R2 validate Worker audit scope",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Stop'; Push-Location worker; npm install --package-lock-only --ignore-scripts; if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE; Pop-Location; exit $code }; npm ci --ignore-scripts; if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE; Pop-Location; exit $code }; npm audit --audit-level=moderate; if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE; Pop-Location; exit $code }; npm exec -- tsc --noEmit; if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE; Pop-Location; exit $code }; Pop-Location; npm exec -- vitest run tests/unit/ops/security-doc.test.ts --pool=threads --maxWorkers=1 --reporter=dot; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm exec -- prettier --check worker/package.json worker/package-lock.json .github/workflows/security.yml .github/workflows/README.md tests/unit/ops/security-doc.test.ts; exit $LASTEXITCODE",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "S01-R2 format security fixture",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Stop'; npm exec -- prettier --write tests/unit/ops/security-doc.test.ts; exit $LASTEXITCODE",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "S01-R2 rerun Worker validation",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Stop'; Push-Location worker; npm audit --audit-level=moderate; if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE; Pop-Location; exit $code }; npm exec -- tsc --noEmit; if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE; Pop-Location; exit $code }; Pop-Location; npm exec -- vitest run tests/unit/ops/security-doc.test.ts --pool=threads --maxWorkers=1 --reporter=dot; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm exec -- prettier --check worker/package.json worker/package-lock.json .github/workflows/security.yml .github/workflows/README.md tests/unit/ops/security-doc.test.ts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git diff --check; exit $LASTEXITCODE",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Focused Halacha Persistence Validation",
+            "type": "shell",
+            "command": "npm exec --no -- playwright test tests/e2e/halacha-overlay.spec.ts tests/e2e/persistence.spec.ts --project=chromium --workers=1 --reporter=dot",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Focused Unit Validation",
+            "type": "shell",
+            "command": "npm exec --no -- vitest run tests/unit/ui/ticker-overlay.test.ts tests/unit/ui/theme.test.ts tests/unit/ui/maximize.test.ts --reporter=dot",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Inspect Diagnostics Visual Diff",
+            "type": "shell",
+            "command": "npm exec --no -- playwright test tests/e2e/visual-regression.spec.ts --project=chromium --workers=1 --grep \"black theme / diag-overlay\" --reporter=dot",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Audit Latest Tool Versions",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Continue'; Write-Host '--- ROOT OUTDATED ---'; npm outdated --json; $rootExit = $LASTEXITCODE; Write-Host \"ROOT_EXIT=$rootExit\"; Push-Location worker; Write-Host '--- WORKER OUTDATED ---'; npm outdated --json; $workerExit = $LASTEXITCODE; Pop-Location; Write-Host \"WORKER_EXIT=$workerExit\"; if ($rootExit -gt 1 -or $workerExit -gt 1) { exit 1 }",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Inspect Toolchain Environment",
+            "type": "shell",
+            "command": "Write-Host '--- NODE/NPM ---'; node --version; npm --version; Write-Host '--- NPM CONFIG ---'; npm config get registry; npm config get strict-ssl; npm config get proxy; npm config get https-proxy; Write-Host '--- ROOT STATUS ---'; git status --short; Write-Host '--- OUTDATED LOGS ---'; Get-ChildItem \"$env:LOCALAPPDATA\\npm-cache\\_logs\" -Filter '*debug-0.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 2 -ExpandProperty FullName",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Query Latest Tool Metadata",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Continue'; $packages = @('typescript','vite','vitest','@playwright/test','playwright','eslint','@eslint/js','typescript-eslint','stylelint','prettier','happy-dom','@types/node','wrangler','hono','valibot','@cloudflare/workers-types'); foreach ($package in $packages) { Write-Host \"--- $package ---\"; npm view $package version engines peerDependencies --json; Write-Host \"EXIT=$LASTEXITCODE\" }",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
         }
     ]
 }

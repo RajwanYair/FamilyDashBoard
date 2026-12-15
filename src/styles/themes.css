@@ -1,28 +1,33 @@
 /* Theme Definitions — FamilyDashBoard v15 (7 themes) */
 @layer themes {
-  /* ── Theme: True Black (OLED) ── */
+  /* ── Theme: Doomsday (default; Latverian green, steel and gold on black) ── */
   body.theme-black {
     color-scheme: dark; /* lock to dark — overrides :root dark light */
-    --bg-primary: #000000;
-    --bg-card: rgb(12 10 8 / 0.88);
-    --bg-card-header: rgb(22 18 14 / 0.92);
-    --bg-card-inner: rgb(18 14 10 / 0.6);
-    --bg-card-hover: rgb(32 26 20 / 0.7);
-    --accent: #c8a87a;
-    --accent-bright: #d9bc9e;
-    --accent-glow: rgb(200 168 122 / 0.13);
-    --accent-border: rgb(200 168 122 / 0.15);
-    --card-border: 1px solid rgb(200 168 122 / 0.12);
-    --card-shadow: 0 4px 24px rgb(0 0 0 / 0.8);
-    --bg-gradient-1: rgb(200 168 122 / 0.03);
-    --bg-gradient-2: rgb(134 196 144 / 0.02);
-    --bg-gradient-3: rgb(184 170 212 / 0.02);
-    --text-primary: #faf5ef;
-    --text-secondary: #c4b8a8;
-    --text-muted: #7a6e60;
-    --positive: #86c490;
-    --negative: #c89090;
-    --warning: #d4b870;
+    --bg-primary: #050806;
+    --bg-card: rgb(10 18 13 / 0.88);
+    --bg-card-header: rgb(16 30 21 / 0.94);
+    --bg-card-inner: rgb(12 22 16 / 0.62);
+    --bg-card-hover: rgb(22 40 29 / 0.75);
+    --accent: #4fd68a;
+    --accent-bright: #7ff0ae;
+    --accent-glow: rgb(79 214 138 / 0.16);
+    --accent-border: rgb(79 214 138 / 0.28);
+    --card-border: 1px solid rgb(79 214 138 / 0.22);
+    --card-shadow: 0 4px 28px rgb(0 0 0 / 0.85), 0 0 18px rgb(79 214 138 / 0.06);
+    --bg-gradient-1: rgb(79 214 138 / 0.11);
+    --bg-gradient-2: rgb(140 154 146 / 0.07);
+    --bg-gradient-3: rgb(212 175 55 / 0.03);
+    --text-primary: #eaf3ee;
+    --text-secondary: #a9bdb1;
+    --text-muted: #74897d;
+    --cyan: #6fd0c0;
+    --purple: #9db0a5;
+    --positive: #5ee09a;
+    --negative: #e5604f;
+    --warning: #d4af37;
+    --doom-gold-line: rgb(212 175 55 / 0.45);
+    --doom-green-deep: #0f3d22;
+    --doom-green-mid: #1f7a45;
   }
 
   /* ── Theme: Ocean Blue ── */

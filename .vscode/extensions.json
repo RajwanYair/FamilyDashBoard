@@ -12,11 +12,17 @@
         "GitHub.copilot-chat",
         "GitHub.vscode-pull-request-github",
         "eamodio.gitlens",
+        // Copilot customization quality
+        "ms-vscode.vscode-chat-customizations-evaluations",
+        // Worker config & API schema
+        "42Crunch.vscode-openapi",
+        "tamasfe.even-better-toml",
         // Testing
         "vitest.explorer",
         "ms-playwright.playwright",
         // Browser compatibility
         "ms-edgedevtools.vscode-edge-devtools",
+        "firefox-devtools.vscode-firefox-debug",
         "kwesinavilot.baseline-lens",
         "akamud.vscode-caniuse",
         "webben.browserslist",
@@ -48,11 +54,9 @@
         "SonarSource.sonarlint-vscode",
         "bierner.markdown-mermaid",
         // Performance & optimization
-        "nicolo-ribaudo.vscode-shrink-bundle",
         "wix.vscode-import-cost",
         "ms-vscode.vscode-js-profile-flame",
         // PWA & Service Worker
-        "nicolo-ribaudo.pwa-studio",
         // Accessibility
         "deque-systems.vscode-axe-linter",
         // Git workflow

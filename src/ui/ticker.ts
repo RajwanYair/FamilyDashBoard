@@ -76,11 +76,13 @@ const TICKER_CACHE_KEY = "halacha";
 
 // ── DOM cache ──
 let elTicker: HTMLElement | null = null;
+let elTickerHitArea: HTMLElement | null = null;
 let elHcHalacha: HTMLElement | null = null;
 let elHcHalachaRow: HTMLElement | null = null;
 
 function cacheDom(): void {
-  elTicker = document.getElementById("halacha-ticker");
+  elTickerHitArea = document.getElementById("halacha-ticker");
+  elTicker = elTickerHitArea?.querySelector<HTMLElement>(".ticker-content") ?? elTickerHitArea;
   elHcHalacha = document.getElementById("hc-halacha");
   elHcHalachaRow = document.getElementById("hc-halacha-row");
 }
@@ -154,6 +156,10 @@ function renderTicker(data: HalachaData): void {
   elTicker.textContent = "";
   elTicker.appendChild(frag);
 
+  // Render the card excerpt before motion handling so reduced-motion users
+  // still receive the same content and interaction affordance.
+  renderHalachaExcerpt(data);
+
   // Stop animation when user prefers reduced motion
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     elTicker.style.animationPlayState = "paused";
@@ -163,9 +169,6 @@ function renderTicker(data: HalachaData): void {
   const w = elTicker.scrollWidth / 2;
   elTicker.style.animationDuration = `${Math.round(Math.max(12, w / 140) / _speedMultiplier)}s`;
 
-  // Render excerpt in Hebrew-Cal card
-  renderHalachaExcerpt(data);
-
   diagLog(`[ticker] Rendered: ${data.ref}`);
 }
 
@@ -174,6 +177,7 @@ function renderHalachaExcerpt(data: HalachaData): void {
   const text = data.texts[0] ?? "";
   const excerpt = text.length > 90 ? text.substring(0, 90) + "..." : text;
   elHcHalacha.textContent = excerpt;
+  elHcHalachaRow.classList.toggle("is-hidden", !excerpt);
   elHcHalachaRow.style.display = excerpt ? "" : "none";
 
   elHcHalachaRow.title = "לחץ לטקסט המלא";
@@ -296,16 +300,16 @@ function closeHalachaOverlay(): void {
 function wireHalachaOverlay(): void {
   // Ticker bar click (guard per-element via data-attr so cacheDom() after a
   // DOM rebuild re-wires against the fresh element).
-  if (elTicker && elTicker.dataset["overlayWired"] !== "1") {
-    elTicker.dataset["overlayWired"] = "1";
-    elTicker.addEventListener("click", () => {
+  if (elTickerHitArea && elTickerHitArea.dataset["overlayWired"] !== "1") {
+    elTickerHitArea.dataset["overlayWired"] = "1";
+    elTickerHitArea.addEventListener("click", () => {
       if (_halachaData) openHalachaOverlay();
     });
-    elTicker.style.cursor = "pointer";
-    elTicker.setAttribute("role", "button");
-    elTicker.setAttribute("tabindex", "0");
-    elTicker.setAttribute("aria-label", "פתח טקסט מלא של ההלכה היומית");
-    elTicker.addEventListener("keydown", (e: KeyboardEvent) => {
+    elTickerHitArea.style.cursor = "pointer";
+    elTickerHitArea.setAttribute("role", "button");
+    elTickerHitArea.setAttribute("tabindex", "0");
+    elTickerHitArea.setAttribute("aria-label", "פתח טקסט מלא של ההלכה היומית");
+    elTickerHitArea.addEventListener("keydown", (e: KeyboardEvent) => {
       if ((e.key === "Enter" || e.key === " ") && _halachaData) {
         e.preventDefault();
         openHalachaOverlay();

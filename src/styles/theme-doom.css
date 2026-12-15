@@ -1,0 +1,20 @@
+/* Doomsday view for the default theme (body.theme-black).
+   Unlayered on purpose: base.css and components.css are unlayered and would beat @layer themes. */
+body.theme-black::before {
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 115%, var(--bg-gradient-1), transparent 65%),
+    radial-gradient(ellipse 70% 40% at 50% -15%, var(--bg-gradient-2), transparent 65%),
+    var(--season-tint, transparent);
+}
+body.theme-black .ticker-label {
+  background: linear-gradient(135deg, var(--doom-green-deep), var(--doom-green-mid));
+  color: var(--text-primary);
+  box-shadow: -4px 0 12px var(--accent-glow);
+}
+body.theme-black .card {
+  border-top-color: var(--doom-gold-line);
+}
+body.theme-black .card-header {
+  background: linear-gradient(180deg, var(--bg-card-header), var(--bg-card-inner));
+  border-bottom: 1px solid var(--accent-border);
+}

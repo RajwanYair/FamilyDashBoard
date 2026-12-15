@@ -11,9 +11,9 @@ description: "Use when: editing CI/CD workflows, GitHub Actions, or any YAML con
 - Node.js version in CI: **24** — set via `node-version: '24'` in `actions/setup-node@v4`.
 - Use the dedicated Pages and Release action majors already present in this repo unless a workflow change explicitly requires otherwise.
 - Set `permissions: contents: read` (least privilege)
-- **No `npm ci` / no `cache: "npm"` / no `package-lock.json`** in this project (worker/ is the exception — it has its own lock file)
+- Root CI uses the committed `package-lock.json`; `worker/` uses its own committed lockfile
 - All workflows install tools via `bash .github/ci/install-tools.sh`
-- CI runs: `npx tsc --noEmit` → `npx eslint src tests --max-warnings 0` → `npx markdownlint-cli2 "**/*.md"` → `npx vitest run` → `npx vite build`
+- CI runs local binaries through `npm exec --no --`: `tsc` → `eslint` → `markdownlint-cli2` → `vitest` → `vite build`
 - Bundle size violations must `exit 1` — never use `::warning::` for size budget failures
 - Deploy via GitHub Pages on push to `main` (`deploy.yml`)
 - Release: `release.yml` auto-attaches artifacts on tags (`vX.Y.Z`)
@@ -34,17 +34,18 @@ Keep `.github/workflows/README.md` aligned with any workflow changes.
 
 ## Tool Install Model
 
-| Context             | How tools are provided                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| Local dev           | `npm ci` in this checkout; the parent `MyScripts/` install remains a shared alternative |
-| CI (GitHub Actions) | `.github/ci/install-tools.sh` plus the dedicated `worker/` lockfile                     |
+| Context             | How tools are provided                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| Local dev           | `npm ci --ignore-scripts` in this checkout; the parent `MyScripts/` install remains supported |
+| CI (GitHub Actions) | `.github/ci/install-tools.sh` plus the dedicated `worker/` lockfile                           |
 
-> To update local tool versions: edit this repository's `package.json` and lockfile. Keep CI-only pins in `.github/ci/install-tools.sh` and equivalent shared pins in `MyScripts/package.json` aligned for their respective consumers.
+> To update local tool versions: edit this repository's `package.json` and lockfile. Keep the shared `MyScripts` installation aligned for its respective consumers.
 
 ## Shared Tooling Layout
 
 - Repository-local Node-based tools live in `node_modules/`; CI-only tools remain installed by `.github/ci/install-tools.sh`; the shared `MyScripts/node_modules/` install remains available to sibling projects.
-- Shared reusable config can live in `MyScripts/tooling/`
+- Shared reusable config for this project lives in `tooling/`
+
 - Repository-specific workflow logic stays in this workspace
 - Do not move project-only paths, aliases, includes, or coverage rules into shared tooling without proving they are reusable
 

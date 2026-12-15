@@ -15,6 +15,7 @@ import "./styles/scroll.css";
 import "./styles/animations.css";
 import "./styles/transitions.css"; // ADR-022 companion: VT Level 2 named transitions (v12.0)
 import "./styles/screen-modes.css";
+import "./styles/theme-doom.css"; // Doomsday view for the default theme (unlayered)
 import "./styles/maximize.css";
 import "./styles/a11y.css";
 import "./styles/print.css";

@@ -1,11 +1,11 @@
 # Shared Vitest Presets
 
 > Vendored into this repo for CI self-sufficiency.
-> Source of truth: `MyScripts/tooling/vitest/`
+> Source of truth: this repository's `tooling/vitest/`
 > Keep files in sync when upgrading Vitest.
 
 These three presets are the building blocks for every `vitest.config.ts` under
-`MyScripts/`. Each exports a plain object that is spread into `defineConfig`.
+the repository. Each exports a plain object that is spread into `defineConfig`.
 
 ---
 
@@ -34,12 +34,17 @@ export default defineConfig({
 });
 ```
 
-| Option                       | Value                  | Rationale                                                                                         |
-| ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------- |
-| `pool`                       | `"forks"`              | Avoids happy-dom global-state contamination between suites                                        |
-| `poolOptions.forks.maxForks` | `min(cpuCount, 8)`     | Caps parallelism to avoid excessive fork overhead                                                 |
-| `poolOptions.forks.minForks` | `max(2, cpuCount / 2)` | Always uses at least 2 forks for small machines                                                   |
-| `poolOptions.forks.isolate`  | `false`                | Re-uses module registry within a fork; per-suite isolation is handled by `beforeEach`/`afterEach` |
+| Option                       | Value                                 | Rationale                                                                                         |
+| ---------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `pool`                       | `"forks"`                             | Avoids happy-dom global-state contamination between suites                                        |
+| `poolOptions.forks.maxForks` | `min(availableParallelism(), 8)`      | Benchmark-safe default; set `FDB_MAX_FORKS` to use a different ceiling                            |
+| `poolOptions.forks.minForks` | `min(maxForks, max(2, maxForks / 2))` | Keeps enough warm forks without exceeding the configured ceiling                                  |
+| `poolOptions.forks.isolate`  | `false`                               | Re-uses module registry within a fork; per-suite isolation is handled by `beforeEach`/`afterEach` |
+
+`availableParallelism()` is the Node runtime's effective CPU count. The default
+cap of 8 preserves the repository's timing baseline; use
+`$env:FDB_MAX_FORKS = "22"` in PowerShell for a full-CPU profiling run, or a
+lower value in a constrained environment.
 
 ### `sharedVitestTestConfig`
 
@@ -112,7 +117,7 @@ any test that must not have a DOM environment.
 2. Export a single config object named `shared<Name>TestConfig`.
 3. Add an entry to the table at the top of this README.
 4. Update `tooling/README.md` to reflect the new file.
-5. Sync the file to `MyScripts/tooling/vitest/` (source of truth).
+5. Keep the file in this repository's `tooling/vitest/` directory as the source of truth.
 
 ---
 
