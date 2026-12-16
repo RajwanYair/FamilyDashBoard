@@ -17,15 +17,12 @@
         // Worker config & API schema
         "42Crunch.vscode-openapi",
         "tamasfe.even-better-toml",
-        // Testing
-        "vitest.explorer",
+        // Testing and accessibility
         "ms-playwright.playwright",
+        "deque-systems.vscode-axe-linter",
         // Browser compatibility
         "ms-edgedevtools.vscode-edge-devtools",
-        "firefox-devtools.vscode-firefox-debug",
         "kwesinavilot.baseline-lens",
-        "akamud.vscode-caniuse",
-        "webben.browserslist",
         // HTML / CSS
         "ecmel.vscode-html-css",
         "formulahendry.auto-rename-tag",
@@ -41,24 +38,20 @@
         "aaron-bond.better-comments",
         // Diagnostics & debugging
         "usernamehw.errorlens",
-        "wallabyjs.console-ninja",
         // Coverage & versions
         "ryanluker.vscode-coverage-gutters",
         "pflannery.vscode-versionlens",
         // Navigation
         "alefragnani.bookmarks",
         // Diagrams & assets
-        "mermaidchart.vscode-mermaid-chart",
+        "bierner.markdown-mermaid",
         "jock.svg",
         // Production readiness & security
         "SonarSource.sonarlint-vscode",
-        "bierner.markdown-mermaid",
         // Performance & optimization
         "wix.vscode-import-cost",
         "ms-vscode.vscode-js-profile-flame",
         // PWA & Service Worker
-        // Accessibility
-        "deque-systems.vscode-axe-linter",
         // Git workflow
         "vivaxy.vscode-conventional-commits",
         // JSON/YAML schema validation

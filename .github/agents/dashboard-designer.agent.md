@@ -64,7 +64,7 @@ Use this agent when the task is primarily about one of the following:
 
 ## Default Workflow
 
-0. **Load context** — `memory { command: "view", path: "/memories/repo/project-knowledge.md" }` to recall design conventions. Use `tool_search` before calling any deferred tool.
+0. **Load context** — use the repository instructions and design tokens as the source of truth. Use `tool_search` before calling any deferred tool.
 1. Read the existing HTML, TS, and CSS for the component before proposing changes.
 2. Preserve the design language already present in the repo.
 3. Prefer token and layout changes over one-off overrides.

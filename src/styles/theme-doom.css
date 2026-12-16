@@ -1,5 +1,18 @@
 /* Doomsday view for the default theme (body.theme-black).
    Unlayered on purpose: base.css and components.css are unlayered and would beat @layer themes. */
+body.theme-black::after {
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in sRGB, var(--bg-primary) 14%, transparent),
+      color-mix(in sRGB, var(--bg-primary) 48%, transparent)
+    ),
+    url("../assets/doomsday-background.svg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0.84;
+}
 body.theme-black::before {
   background:
     radial-gradient(ellipse 90% 45% at 50% 115%, var(--bg-gradient-1), transparent 65%),

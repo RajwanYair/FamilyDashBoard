@@ -49,6 +49,10 @@ description: "Use when: writing or reviewing TypeScript source files in src/. Ru
 | Sync indicator       | `setSync(id, state)` (not `setSyncStatus`)                  |
 | Card loader          | `loadAllX()` (not `loadX()`)                                |
 
+## Date Formatting
+
+- Format Hebrew calendar dates with `Intl.DateTimeFormat('he-u-ca-hebrew', ...)`; do not calculate Hebrew calendar dates manually.
+
 ## Type Guards
 
 - Write a named type guard function (`isXyzResponse`) for every external API response type
@@ -95,7 +99,6 @@ description: "Use when: writing or reviewing TypeScript source files in src/. Ru
 
 - **ESLint** (`dbaeumer.vscode-eslint`): inline diagnostics surface in `get_errors` — prefer `get_errors` over terminal `npx eslint` for single-file validation.
 - **Error Lens** (`usernamehw.errorlens`): shows errors inline in the editor — ensures issues are visible immediately during editing.
-- **Console Ninja** (`wallabyjs.console-ninja`): inline `console.log` / `diagLog()` output in the editor — use for debugging data flow without switching to terminal.
 - **Path IntelliSense** (`christian-kohler.path-intellisense`): auto-completes `@/` import paths — reduces typos in module references.
 - **Version Lens** (`pflannery.vscode-versionlens`): shows latest package versions in `package.json` — use to check for outdated deps.
 - **Bookmarks** (`alefragnani.bookmarks`): mark key code locations during debugging sessions — use to navigate complex card/adapter chains.

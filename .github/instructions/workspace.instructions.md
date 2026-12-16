@@ -42,3 +42,5 @@ news · weather · stocks · currency · calendar · hebrew-cal · alerts · mot
 ## Shared Tooling
 
 Reusable ESLint, TypeScript base, Stylelint, Vitest base config lives in `tooling/`. Keep repository-specific aliases, include patterns, setup files and coverage settings in the workspace root.
+
+ESM configuration files use `import.meta.dirname`; do not use `__dirname` or `require`.

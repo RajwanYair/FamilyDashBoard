@@ -43,6 +43,7 @@ test-results/
 playwright-report/
 blob-report/
 .playwright/
+.playwright-mcp/
 
 # Debug logs (transient — must go to $TEMP)
 git_out.txt

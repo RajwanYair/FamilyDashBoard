@@ -115,21 +115,15 @@ For cache-path, proxy, timer, and DOM testing patterns, see `.github/instruction
 
 ## Fixing Broken Tests
 
-| Symptom                              | Cause                            | Fix                                                                         |
-| ------------------------------------ | -------------------------------- | --------------------------------------------------------------------------- |
-| `mockReturnValue is not a function`  | Used `vi.mocked()` on a non-mock | Use `vi.spyOn(module, "fn").mockReturnValue(...)` instead                   |
-| Test passes alone but fails in suite | Module state bleed               | Add `vi.resetModules()` in beforeEach                                       |
-| Time-sensitive test fails at night   | Missing `vi.setSystemTime`       | Add `vi.useFakeTimers(); vi.setSystemTime(new Date("2024-06-15T08:00:00"))` |
-| Calendar event not in agenda         | Date is outside 21-day window    | Use `vi.setSystemTime` to pin clock near fixture date                       |
-| `};)` syntax error                   | Wrong closing brace              | Change `};)` → `});`                                                        |
+| Symptom                              | Cause                            | Fix                                                                                  |
+| ------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------ |
+| `mockReturnValue is not a function`  | Used `vi.mocked()` on a non-mock | Use `vi.spyOn(module, "fn").mockReturnValue(...)` instead                            |
+| Test passes alone but fails in suite | Module state bleed               | Use the module's `_resetForTest()` helper when available; reset mocks in `afterEach` |
+| Time-sensitive test fails at night   | Missing `vi.setSystemTime`       | Add `vi.useFakeTimers(); vi.setSystemTime(new Date("2024-06-15T08:00:00"))`          |
+| Calendar event not in agenda         | Date is outside 21-day window    | Use `vi.setSystemTime` to pin clock near fixture date                                |
+| `};)` syntax error                   | Wrong closing brace              | Change `};)` → `});`                                                                 |
 
-## Session Commit Rule
-
-After each Copilot session that adds/fixes tests:
-
-```powershell
-git add -A && git commit -m "test(<scope>): <description> — <N> tests, <M> suites"
-```
+Do not commit or push unless the user explicitly asks.
 
 ## Verification
 

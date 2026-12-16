@@ -64,7 +64,7 @@ Use this agent when:
 
 ## Default Workflow
 
-0. **Load context** — `memory { command: "view", path: "/memories/repo/project-knowledge.md" }` to recall repo conventions. Use `tool_search` before calling any deferred tool.
+0. **Load context** — use the repository instructions and current package scripts as the source of truth. Use `tool_search` before calling any deferred tool.
 1. **Gather scope** — identify the changed files or the review target.
 2. **Run type check** — `npx tsc --noEmit`. Fix any errors before continuing.
 3. **Run lint** — `npx eslint src tests --max-warnings 0`. Fix all warnings.
@@ -127,7 +127,7 @@ Canonical source: `vitest.config.ts`. Read the live thresholds from config inste
 
 ### Type Check      ✅ / ❌
 ### Lint            ✅ / ❌
-### Tests           ✅ / ❌  (N passed / 159 suites, M failed)
+### Tests           ✅ / ❌  (report pass/fail counts from live output)
 ### Coverage        ✅ / ❌  (statements: X%, branches: Y%)
 ### Security        ✅ / ❌  (list any findings)
 ### Dead Code       ✅ / ❌  (list any orphaned exports)

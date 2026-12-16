@@ -5,18 +5,20 @@
 
 ## Customization Model
 
-| Type              | Location                                              | Loaded                 |
-| ----------------- | ----------------------------------------------------- | ---------------------- |
-| Repository rules  | `.github/copilot-instructions.md`                     | Always                 |
-| File-scoped rules | `.github/instructions/*.instructions.md`              | On `applyTo:` match    |
-| Slash prompts     | `.github/prompts/*.prompt.md`                         | On `/name` invocation  |
-| Agents            | `.github/agents/*.agent.md`                           | On @mention or handoff |
-| Skills            | `.github/skills/*/SKILL.md`                           | On description match   |
-| Hooks             | `.github/hooks/*.json` (+ `.cjs` scripts)             | On tool event          |
-| MCP servers       | `.vscode/mcp.json` or user profile                    | Per server config      |
-| Memory            | `/memories/`, `/memories/session/`, `/memories/repo/` | On tool use            |
+| Type                | Location                                              | Loaded                                                 |
+| ------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
+| Repository rules    | `.github/copilot-instructions.md`                     | Always                                                 |
+| File-scoped rules   | `.github/instructions/*.instructions.md`              | On `applyTo:` match                                    |
+| Legacy prompt files | `.github/prompts/*.prompt.md`                         | Retain for compatibility; do not use for new workflows |
+| Agents              | `.github/agents/*.agent.md`                           | On @mention or handoff                                 |
+| Skills              | `.github/skills/*/SKILL.md`                           | On description match                                   |
+| Hooks               | `.github/hooks/*.json` (+ `.cjs` scripts)             | On tool event                                          |
+| MCP servers         | `.vscode/mcp.json` or user profile                    | Per server config                                      |
+| Memory              | `/memories/`, `/memories/session/`, `/memories/repo/` | On tool use                                            |
 
 Keep always-on files small: move task-specific detail into a skill or a scoped instruction. Validate frontmatter with `node scripts/lint-instructions.mjs`.
+
+For new reusable workflows, prefer skills. Keep existing prompt files working unless they are deliberately migrated.
 
 ## Choosing What To Use
 
@@ -24,25 +26,26 @@ Keep always-on files small: move task-specific detail into a skill or a scoped i
 | ----------------------------------- | -------------------------------- |
 | Project-wide coding rules           | `copilot-instructions.md`        |
 | File-type rules (CSS/TS/HTML/tests) | `instructions/*.instructions.md` |
-| Repeatable slash command            | `prompts/*.prompt.md`            |
+| Existing prompt compatibility       | `prompts/*.prompt.md`            |
 | Specialist persona with tool limits | `agents/*.agent.md`              |
 | Multi-step playbook with commands   | `skills/*/SKILL.md`              |
 | Deterministic guard or check        | `hooks/*.json` + script          |
 | External tools/resources            | MCP servers                      |
 
-## Skills (9)
+## Skills (10)
 
-| Skill                | Use for                                                                  |
-| -------------------- | ------------------------------------------------------------------------ |
-| `add-api`            | New API data source with cache, proxy fallback, sync dot, diagnostics    |
-| `add-card`           | New dashboard card end to end (registry, HTML, CSS, i18n, tests)         |
-| `add-worker-route`   | New Cloudflare Worker route (schema, KV stale, OpenAPI, CORS, tests)     |
-| `debug-fetch`        | Broken fetches, stale panes, proxy chain failures                        |
-| `phone-lan-test`     | Test the built app from a phone or Pixel emulation over the LAN          |
-| `release`            | Versioned release checklist                                              |
-| `update-tests`       | Add or repair Vitest coverage                                            |
-| `visual-regression`  | Playwright visual snapshot triage, baseline updates, theme/mode coverage |
-| `workspace-optimize` | Clean generated files, enforce `$TEMP`, audit VS Code config             |
+| Skill                  | Use for                                                                  |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `add-api`              | New API data source with cache, proxy fallback, sync dot, diagnostics    |
+| `add-card`             | New dashboard card end to end (registry, HTML, CSS, i18n, tests)         |
+| `add-worker-route`     | New Cloudflare Worker route (schema, KV stale, OpenAPI, CORS, tests)     |
+| `benchmark-regression` | Diagnose benchmark failures and protect the tracked timing baseline      |
+| `debug-fetch`          | Broken fetches, stale panes, proxy chain failures                        |
+| `phone-lan-test`       | Test the built app from a phone or Pixel emulation over the LAN          |
+| `release`              | Versioned release checklist                                              |
+| `update-tests`         | Add or repair Vitest coverage                                            |
+| `visual-regression`    | Playwright visual snapshot triage, baseline updates, theme/mode coverage |
+| `workspace-optimize`   | Clean generated files, enforce `$TEMP`, audit VS Code config             |
 
 ## Agents (3) and Subagents
 
@@ -51,7 +54,7 @@ Keep always-on files small: move task-specific detail into a skill or a scoped i
 - **`@quality-reviewer`** — pre-release gates, coverage, dead code, lint compliance
 - **`Explore`** — read-only multi-file search and Q&A
 
-## Slash Prompts
+## Existing Prompt Files (Legacy)
 
 | Group    | Prompts                                                                                                                          |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -92,26 +95,26 @@ All MCP tools are deferred — load them with `tool_search` before first use. Fu
 
 ## Working Conventions For Agents
 
-- Use `get_errors` over terminal lint/tsc for single files; `run_task` over `run_in_terminal` for workspace tasks.
+- Use `get_errors` for editor diagnostics and focused checks; use named workspace tasks or repository scripts for repeatable test/build gates.
 - Call `vscode_listCodeUsages` before `vscode_renameSymbol`; batch independent edits with `multi_replace_string_in_file`.
 - PowerShell only. Redirect long output to `$env:TEMP/FamilyDashBoard/` and read the file.
-- Prompt frontmatter `model: "Name (copilot)"` pins a model for deterministic output.
+- Prefer scoped instructions for file-specific rules and skills for repeatable workflows. Keep always-loaded instructions short.
 
 ## Extension-Aware Shortcuts
 
-| Extension                       | Replaces                                        |
-| ------------------------------- | ----------------------------------------------- |
-| ESLint / Stylelint              | Single-file `eslint` / `stylelint` runs         |
-| markdownlint                    | `markdownlint-cli2` for one file                |
-| Code Spell Checker              | Manual Hebrew and English spell checks          |
-| Error Lens                      | Re-explaining visible diagnostics               |
-| Coverage Gutters                | Parsing `lcov.info`                             |
-| Console Ninja                   | Temporary debug logging (use `diagLog()`)       |
-| Version Lens                    | `npm outdated`                                  |
-| Baseline Lens                   | caniuse lookups                                 |
-| 42Crunch OpenAPI                | Manual validation of `worker/openapi.yaml`      |
-| Even Better TOML                | Schema checks for `worker/wrangler.toml`        |
-| Chat Customizations Evaluations | Reviewing prompt, skill and instruction quality |
+| Extension                       | Replaces                                          |
+| ------------------------------- | ------------------------------------------------- |
+| ESLint / Stylelint              | Single-file `eslint` / `stylelint` runs           |
+| markdownlint                    | `markdownlint-cli2` for one file                  |
+| Code Spell Checker              | Manual Hebrew and English spell checks            |
+| Error Lens                      | Re-explaining visible diagnostics                 |
+| Coverage Gutters                | Parsing `lcov.info`                               |
+| Version Lens                    | `npm outdated`                                    |
+| Baseline Lens                   | Browser feature support against `.browserslistrc` |
+| 42Crunch OpenAPI                | Manual validation of `worker/openapi.yaml`        |
+| Even Better TOML                | Schema checks for `worker/wrangler.toml`          |
+| axe Accessibility Linter        | Early HTML/accessibility diagnostics              |
+| Chat Customizations Evaluations | Reviewing prompt, skill and instruction quality   |
 
 ## Production Readiness Gate
 

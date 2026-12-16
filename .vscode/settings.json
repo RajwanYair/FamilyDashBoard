@@ -276,5 +276,6 @@
     },
     "[markdown]": {
         "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
-    }
+    },
+    "xml.workspaceIndex.enabled": true
 }

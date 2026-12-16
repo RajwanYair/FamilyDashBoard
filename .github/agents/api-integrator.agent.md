@@ -66,7 +66,7 @@ Use this agent when the task is primarily about one of the following:
 3. Confirm cache key, TTL, sync indicator ID, diagnostics behavior, and `_pageVisible` guard.
 4. Make the smallest change that fixes the real failure mode or completes the integration.
 5. Validate with targeted tests first (`npx vitest run tests/unit/cards/<name>/`), then run full suite only when needed.
-6. Commit after every complete integration or fix with a descriptive message.
+6. Do not commit or push unless the user explicitly asks.
 
 ## Common Failure Patterns
 
@@ -83,7 +83,7 @@ Use this agent when the task is primarily about one of the following:
 ## Architecture Rules
 
 - Use `tool_search` before calling any deferred tool
-- Use `memory { command: "view", path: "/memories/repo/project-knowledge.md" }` to recall repo conventions
+- Use the repository instructions and skills as the source of truth for conventions; do not assume a project memory file exists.
 - Use `fetch_webpage` to test upstream API responses live when debugging
 
 ## Proxy & Cache Rules (see `copilot-instructions.md` rules #7–#8, #22)
@@ -142,7 +142,7 @@ Use PowerShell commands in this repository:
 npx tsc --noEmit
 npx eslint src tests --max-warnings 0
 npx vitest run tests/unit/cards/<name>.test.ts
-npx vitest run   # full suite — confirm 7228+ tests / 282 suites
+npm test         # full suite when the change warrants it; report counts from live output
 ```
 
 Escalate to broader test coverage only after the focused path is green.

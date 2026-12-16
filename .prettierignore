@@ -22,6 +22,7 @@ docs/adr/README.md
 test-results/
 playwright-report/
 blob-report/
+.playwright-mcp/
 
 # SVG documentation assets (hand-crafted, not auto-formatted)
 .github/assets/*.svg
