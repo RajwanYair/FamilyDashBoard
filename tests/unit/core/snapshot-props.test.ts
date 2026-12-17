@@ -4,7 +4,7 @@
  * Verifies structural invariants of `buildSnapshot()` with generated inputs.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, afterEach, describe, it, expect } from "vitest";
 import { vi } from "vitest";
 import { buildSnapshot } from "@/core/snapshot";

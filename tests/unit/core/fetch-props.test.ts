@@ -5,7 +5,7 @@
  * for any key string / failure count, and classifyFetchError categorization.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, describe, it, expect } from "vitest";
 import {
   acquireLock,

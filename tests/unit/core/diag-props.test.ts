@@ -5,7 +5,7 @@
  * for all possible input shapes.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, describe, it, expect } from "vitest";
 import {
   diagLog,

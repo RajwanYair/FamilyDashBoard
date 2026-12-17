@@ -12,7 +12,7 @@
  */
 
 import { describe, it, expect, afterEach } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   injectScrollKeyframes,
   startCloneScroll,

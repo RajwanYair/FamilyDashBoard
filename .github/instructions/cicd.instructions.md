@@ -7,8 +7,8 @@ description: "Use when: editing CI/CD workflows, GitHub Actions, or any YAML con
 
 ## Workflow Standards
 
-- Use **`actions/checkout@v4`** and **`actions/setup-node@v4`** — these are the current stable major versions. Do NOT use @v5/@v6 (they don't exist for these actions).
-- Node.js version in CI: **24** — set via `node-version: '24'` in `actions/setup-node@v4`.
+- Pin every action by commit SHA with a version comment (`scripts/check-actions-pinned.mjs` enforces it). `actions/checkout` and `actions/setup-node` are on their Node 24 majors (v7); upgrade them together with the other actions and re-run the pin checker.
+- Node.js version in CI: **24** — set via `node-version: '24'` in `actions/setup-node`.
 - Use the dedicated Pages and Release action majors already present in this repo unless a workflow change explicitly requires otherwise.
 - Set `permissions: contents: read` (least privilege)
 - Root CI uses the committed `package-lock.json`; `worker/` uses its own committed lockfile

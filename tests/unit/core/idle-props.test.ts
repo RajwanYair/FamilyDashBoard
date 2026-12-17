@@ -5,7 +5,7 @@
  * across arbitrary visibility transitions.
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { isPageVisible, pageVisibleSignal, shouldWakeRefresh, initVisibility } from "@/core/idle";
 import { WAKE_REFRESH_MS } from "@/core/constants";
 

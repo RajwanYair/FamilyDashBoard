@@ -6,7 +6,7 @@
  * matchMedia outcomes.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { applyAnimLevel, effectiveAnimLevel } from "@/core/anim-level";
 import type { DashboardConfig } from "@/types/config";
 

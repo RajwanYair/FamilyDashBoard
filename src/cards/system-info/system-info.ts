@@ -188,8 +188,7 @@ export async function renderSystemInfo(): Promise<void> {
 
   // Page load timing
   const perf = performance.getEntriesByType("navigation")[0] as
-    | PerformanceNavigationTiming
-    | undefined;
+    PerformanceNavigationTiming | undefined;
   if (perf) {
     const loadMs = Math.round(perf.loadEventEnd - perf.startTime);
     setText("sysinfo-load", loadMs > 0 ? `${loadMs} ms` : "—");
@@ -262,8 +261,7 @@ export async function renderSystemInfo(): Promise<void> {
     }
   } else {
     const navEntry = performance.getEntriesByType("navigation")[0] as
-      | PerformanceNavigationTiming
-      | undefined;
+      PerformanceNavigationTiming | undefined;
     if (navEntry) {
       const rttMs = Math.round(navEntry.responseEnd - navEntry.fetchStart);
       setText("sysinfo-rtt", rttMs > 0 ? `${rttMs}ms` : "—");

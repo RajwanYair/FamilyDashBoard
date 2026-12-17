@@ -10,6 +10,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 - 🔧 **ci(deploy-worker)**: the Worker deploy step is skipped with a visible warning and a "Worker NOT deployed" job summary when `CLOUDFLARE_API_TOKEN` is not configured, instead of failing the run; typecheck still runs
 - 📝 **docs(ci)**: workflow README lists the real secret names (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)
 - 📝 **docs(roadmap)**: v15.8.0 release evidence recorded; Increment F (post-v15.8 sustainability) added
+- ⬆️ **build(deps)**: toolchain moved to the latest stable majors — Vitest 5.1, Stryker 10.1, Stylelint 18.2, fast-check 5.0, Playwright 1.66, Prettier 3.10, oxlint 1.98, commitlint 21.3, @types/node 26, Worker `hono` 5.0 and `valibot` 1.6; lockfiles regenerated from fresh registry metadata (Worker audit clean). TypeScript stays at 6.0.3: typescript-eslint peers `<6.1` and TypeScript 7 ships no classic JS API
+- 🔧 **build(deps)**: engines raised to Node `^22.22.2 || ^24.15.0 || >=26` (Vitest 5, Stylelint 18, Wrangler 4.175); Worker engines `>=22.19.0`
+- 🔧 **ci(deps)**: every GitHub Action re-pinned by SHA to its latest release (checkout 7, setup-node 7, upload-artifact 7, codeql-action 4.39, github-script 9, release-drafter 8, attest-build-provenance 4, cosign-installer 4, action-gh-release 3, scorecard 2.6, stale 11, trufflehog 3.100), which also ends the Node 20 action runtime notices
+- 🔧 **fix(tests)**: fast-check 5 has no default export, so property suites import `* as fc`; Stylelint 18 drops the removed `declaration-block-single-line-max-declarations` rule from the shared config
+- 🔧 **fix(owasp)**: the scanner ignores `async fetch(request)` method declarations; reviewed Worker fetches no longer need suppressions
+- 🔧 **ci(branch-protection)**: an unreadable or missing protection rule is reported as a warning instead of crashing `jq`
 
 ---
 

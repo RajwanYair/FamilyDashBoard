@@ -39,15 +39,15 @@ description: "Use when: writing or reviewing TypeScript source files in src/. Ru
 
 ## Naming Conventions
 
-| Context              | Convention                                                  |
+| Context | Convention |
 | -------------------- | ----------------------------------------------------------- | -------------------------- |
-| Module-private state | `_camelCase` prefix                                         |
-| Test-only exports    | `_resetForTest` / `_*ForTest` pattern                       |
-| Config toggle unit   | `\_tempUnit = 'C'                                           | 'F'`(not`\_useFahrenheit`) |
-| Cache reads          | `cGet(key, ttl)` / `cGetStale(key)` / `cGetAsync(key, ttl)` |
-| Cache writes         | `cSet(key, data)`                                           |
-| Sync indicator       | `setSync(id, state)` (not `setSyncStatus`)                  |
-| Card loader          | `loadAllX()` (not `loadX()`)                                |
+| Module-private state | `_camelCase` prefix |
+| Test-only exports | `_resetForTest` / `_*ForTest` pattern |
+| Config toggle unit | `\_tempUnit = 'C'                                           | 'F'`(not`\_useFahrenheit`) |
+| Cache reads | `cGet(key, ttl)` / `cGetStale(key)` / `cGetAsync(key, ttl)` |
+| Cache writes | `cSet(key, data)` |
+| Sync indicator | `setSync(id, state)` (not `setSyncStatus`) |
+| Card loader | `loadAllX()` (not `loadX()`) |
 
 ## Date Formatting
 

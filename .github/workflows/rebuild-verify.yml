@@ -73,7 +73,7 @@ jobs:
           fi
 
       # ── 2. Checkout exact tag ─────────────────────────────────────────────
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.resolve.outputs.tag }}
           fetch-depth: 0
@@ -82,7 +82,7 @@ jobs:
         run: echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
 
       # ── 3. Hermetic Node setup ─────────────────────────────────────────────
-      - uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -166,7 +166,7 @@ jobs:
       # ── 9. Open GitHub issue on mismatch (for human review) ───────────────
       - name: Open issue on SHA-256 mismatch
         if: steps.compare.outputs.match == 'false'
-        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const tag = '${{ steps.resolve.outputs.tag }}';

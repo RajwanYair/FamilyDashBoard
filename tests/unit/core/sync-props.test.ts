@@ -5,7 +5,7 @@
  * Uses unique-per-run keys (via fc.uuid()) to avoid module-state bleed.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, it, expect } from "vitest";
 import { recordFailure, recordSuccess, getBackoffDelay, getFailedPanes } from "@/core/sync";
 
