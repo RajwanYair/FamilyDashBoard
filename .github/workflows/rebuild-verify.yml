@@ -13,6 +13,9 @@
 #      released dist.zip (deterministic / reproducible build).
 #   2. The rebuilder-manifest.json from the release matches the re-generated
 #      one (input fingerprints match).
+#   3. The Sigstore bundles for dist.zip, sw.js and the manifest verify against
+#      the release workflow identity, the build-provenance attestation verifies,
+#      and a tampered or wrong-identity artefact is rejected.
 #
 # Security: read-only permissions; no secrets required; attestation is
 # public.  Failure creates a GitHub check annotation but does NOT auto-fail
@@ -36,6 +39,7 @@ on:
 
 permissions:
   contents: read
+  attestations: read # gh attestation verify
   issues: write # open a GitHub issue on mismatch
 
 concurrency:
@@ -135,6 +139,51 @@ jobs:
             echo "::error::Published manifest dist.zip hash does not match the downloaded release asset"
             exit 1
           fi
+
+      # ── 6b. Independent signature + provenance verification ───────────────
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Verify Sigstore signatures and build provenance
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir verify
+          cd verify
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern dist.zip --pattern dist.zip.bundle \
+            --pattern sw.js --pattern sw.js.bundle \
+            --pattern rebuilder-manifest.json --pattern rebuilder-manifest.json.bundle
+          IDENTITY="^https://github.com/${GITHUB_REPOSITORY}/\.github/workflows/release\.yml@refs/tags/${TAG}$"
+          ISSUER="https://token.actions.githubusercontent.com"
+          for artefact in dist.zip sw.js rebuilder-manifest.json; do
+            cosign verify-blob --bundle "${artefact}.bundle" \
+              --certificate-identity-regexp "$IDENTITY" \
+              --certificate-oidc-issuer "$ISSUER" "$artefact"
+          done
+          gh attestation verify dist.zip --repo "$GITHUB_REPOSITORY"
+
+          # Negative cases: a tampered artefact and a wrong identity must both fail.
+          cp dist.zip dist-tampered.zip
+          printf 'x' >> dist-tampered.zip
+          if cosign verify-blob --bundle dist.zip.bundle \
+              --certificate-identity-regexp "$IDENTITY" \
+              --certificate-oidc-issuer "$ISSUER" dist-tampered.zip; then
+            echo "::error::A tampered dist.zip passed signature verification"
+            exit 1
+          fi
+          if cosign verify-blob --bundle dist.zip.bundle \
+              --certificate-identity-regexp '^https://github.com/attacker/repo/' \
+              --certificate-oidc-issuer "$ISSUER" dist.zip; then
+            echo "::error::A wrong certificate identity passed signature verification"
+            exit 1
+          fi
+          {
+            echo "### Signatures verified for $TAG"
+            echo "dist.zip, sw.js and rebuilder-manifest.json match the release workflow identity; provenance attestation verified; tampered and wrong-identity checks failed as required."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # ── 7. Compare SHA-256 ────────────────────────────────────────────────
       - name: Compare SHA-256 hashes
