@@ -19,8 +19,10 @@ import {
   calendarConfigSchema,
   destroyCalendarCard,
   proximityLabel,
+  isPrivateFeedUrl,
 } from "@/cards/calendar/calendar";
 import { cSet, cClear } from "@/core/cache";
+import { PROXIES } from "@/core/constants";
 import * as fetchCore from "@/core/fetch";
 
 vi.mock("@/cards/base-card", () => ({
@@ -519,6 +521,28 @@ describe("Calendar — calDaysUntilLabel", () => {
   });
 });
 
+// ── isPrivateFeedUrl ──
+describe("Calendar — isPrivateFeedUrl", () => {
+  it.each([
+    "https://user:pw@example.com/cal.ics",
+    "https://calendar.google.com/calendar/ical/me%40x.com/private-abcdef0123456789abcdef0123456789/basic.ics",
+    "https://example.com/cal.ics?token=abc",
+    "https://example.com/feed?key=1",
+    "https://p12-caldav.icloud.com/published/2/ABCDEFGHIJKLMNOPQRSTUVWXYZ012345",
+    "not a url",
+  ])("treats %s as private", (url) => {
+    expect(isPrivateFeedUrl(url)).toBe(true);
+  });
+
+  it.each([
+    "https://calendar.google.com/calendar/ical/rajwan.family%40gmail.com/public/basic.ics",
+    "https://example.com/cal.ics",
+    "https://www.hebcal.com/hebcal?v=1&cfg=ics",
+  ])("treats %s as public", (url) => {
+    expect(isPrivateFeedUrl(url)).toBe(false);
+  });
+});
+
 // ── initCalendarCard smoke ────────────────────────────────────────────────
 describe("Calendar — initCalendarCard", () => {
   afterEach(() => {
@@ -590,6 +614,31 @@ describe("Calendar — loadCalendar paths", () => {
     vi.mocked(fetchCore.fetchWithTimeout).mockRejectedValue(new Error("network error"));
     initCalendarCard();
     await new Promise<void>((r) => setTimeout(r, 50));
+  });
+
+  it("never sends a private feed URL to a third-party proxy", async () => {
+    const feedUrl =
+      "https://calendar.google.com/calendar/ical/me%40example.com/private-0123456789abcdef0123456789abcdef/basic.ics";
+    localStorage.setItem("dash_ics_url", feedUrl);
+    vi.mocked(fetchCore.acquireLock).mockReturnValueOnce(true);
+    vi.mocked(fetchCore.fetchWithTimeout).mockRejectedValue(new Error("cors"));
+    initCalendarCard();
+    await new Promise<void>((r) => setTimeout(r, 80));
+    const urls = vi.mocked(fetchCore.fetchWithTimeout).mock.calls.map((c) => String(c[0]));
+    expect(urls.length).toBeGreaterThan(0);
+    for (const u of urls) {
+      expect(PROXIES.some((p) => u.startsWith(p))).toBe(false);
+    }
+  });
+
+  it("still falls back to proxies for a public feed", async () => {
+    localStorage.setItem("dash_ics_url", "https://example.com/public/holidays.ics");
+    vi.mocked(fetchCore.acquireLock).mockReturnValueOnce(true);
+    vi.mocked(fetchCore.fetchWithTimeout).mockRejectedValue(new Error("cors"));
+    initCalendarCard();
+    await new Promise<void>((r) => setTimeout(r, 80));
+    const urls = vi.mocked(fetchCore.fetchWithTimeout).mock.calls.map((c) => String(c[0]));
+    expect(urls.some((u) => PROXIES.some((p) => u.startsWith(p)))).toBe(true);
   });
 
   it("uses allorigins proxy JSON contents for ICS fetch", async () => {

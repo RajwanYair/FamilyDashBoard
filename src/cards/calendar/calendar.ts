@@ -502,6 +502,20 @@ export function renderCalendar(events: CalendarEvent[]): number {
 
 // ── ICS Fetch ──
 
+/** True when a feed URL carries credentials or a secret token (never sent to third-party proxies). */
+export function isPrivateFeedUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return (
+      u.username !== "" ||
+      u.password !== "" ||
+      /private|secret|token|key|auth|[A-Za-z0-9_-]{24,}/i.test(u.pathname + u.search)
+    );
+  } catch {
+    return true;
+  }
+}
+
 function getICSUrls(): string[] {
   const primary = localStorage.getItem(LS_ICS_URL) ?? CAL_ICS_DEFAULT;
   const urls = [primary];
@@ -544,7 +558,11 @@ async function fetchICS(url: string): Promise<string | null> {
     diagLog(`FDB-024: [calendar] direct ERR: ${String(e)}`);
   }
 
-  // 2. CORS proxy chain
+  // 2. CORS proxy chain (public feeds only: a proxy would see a private feed's secret URL)
+  if (isPrivateFeedUrl(url)) {
+    diagLog("FDB-028: [calendar] private feed — third-party proxies skipped");
+    return null;
+  }
   for (const proxy of PROXIES) {
     const proxied = proxy + encodeURIComponent(url);
     try {

@@ -327,7 +327,8 @@ export function updateConfig<K extends keyof DashboardConfig>(
  * Encode config into a URL hash for sharing.
  */
 export function shareConfigHash(config: DashboardConfig): string {
-  const json = JSON.stringify(config);
+  // Private calendar feed URLs hold secret tokens; a share link must never carry them.
+  const json = JSON.stringify({ ...config, calendarUrls: [] });
   return "#cfg=" + btoa(unescape(encodeURIComponent(json)));
 }
 
