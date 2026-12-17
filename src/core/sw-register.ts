@@ -5,6 +5,7 @@
  */
 
 import { diagLog } from "./diag";
+import { trustedScriptURL } from "./trusted-types";
 import {
   SW_MSG_SKIP_WAITING,
   SW_MSG_VERSION_ACTIVATED,
@@ -76,9 +77,10 @@ export async function registerSW(onActivated?: () => void): Promise<void> {
     // "familydashboard-api-v*", causing the API cache to be wiped on every
     // page load and forcing all cards to re-fetch from network each visit.
 
-    swRegistration = await navigator.serviceWorker.register("/FamilyDashBoard/sw.js", {
-      scope: "/FamilyDashBoard/",
-    });
+    swRegistration = await navigator.serviceWorker.register(
+      trustedScriptURL("/FamilyDashBoard/sw.js"),
+      { scope: "/FamilyDashBoard/" },
+    );
     diagLog("[sw] Registered");
 
     // Periodically poll for SW updates so always-on displays pick up new

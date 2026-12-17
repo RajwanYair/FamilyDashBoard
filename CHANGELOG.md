@@ -11,6 +11,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 
 - 🐛 **fix(calendar)**: cancelled (`STATUS:CANCELLED`) events no longer appear on the agenda or drive the next-event countdown
 - 🐛 **fix(core)**: cache writes no longer throw when `localStorage` is inaccessible; stale reads return `null` for entries without data
+- 🐛 **fix(sw)**: the service worker is registered through a same-origin `TrustedScriptURL`, because `require-trusted-types-for 'script'` blocked the plain-string registration in current Chromium
+- 🔧 **ci(lighthouse)**: Lighthouse runs hermetically (Worker and third-party hosts blocked) so the CI origin no longer logs ~370 CORS console errors; LCP, TBT and CLS are warnings, accessibility, best-practices and SEO remain errors
 - 🔒 **fix(core)**: diagnostics exports reduce URLs to their origin and the calendar failure log no longer names the private feed URL
 - ✨ **feat(config)**: config v14 ships no primary countdown and clears the elapsed Doomsday slot (2026-12-17 19:00)
 - ✨ **feat(core)**: freshness and provider-health tracking with per-provider TTLs and distinct observed/retrieved/rendered times

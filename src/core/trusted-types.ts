@@ -19,19 +19,29 @@
 interface TrustedTypesApi {
   createPolicy(
     name: string,
-    rules: { createHTML: (s: string) => string },
-  ): { createHTML: (s: string) => unknown };
+    rules: { createHTML: (s: string) => string; createScriptURL: (s: string) => string },
+  ): { createHTML: (s: string) => unknown; createScriptURL: (s: string) => unknown };
 }
 
-/** Lazily-initialised policy singleton. */
-let _policy: { createHTML: (s: string) => unknown } | null = null;
+type DashboardPolicy = ReturnType<TrustedTypesApi["createPolicy"]>;
 
-function getPolicy(): { createHTML: (s: string) => unknown } | null {
+/** Lazily-initialised policy singleton. */
+let _policy: DashboardPolicy | null = null;
+
+function getPolicy(): DashboardPolicy | null {
   if (typeof window === "undefined") return null;
   const tt = (window as unknown as { trustedTypes?: TrustedTypesApi }).trustedTypes;
   if (!tt?.createPolicy) return null;
   if (_policy) return _policy;
-  _policy = tt.createPolicy("dashboard", { createHTML: (s: string) => s });
+  _policy = tt.createPolicy("dashboard", {
+    createHTML: (s: string) => s,
+    createScriptURL: (s: string) => {
+      if (new URL(s, location.href).origin !== location.origin) {
+        throw new TypeError("Script URL must be same-origin");
+      }
+      return s;
+    },
+  });
   return _policy;
 }
 
@@ -46,4 +56,14 @@ export function trustedHTML(s: string): string {
   // TrustedHTML is accepted at DOM sink (innerHTML) at runtime.
   // Cast to string to satisfy TypeScript's DOM lib typings.
   return policy.createHTML(s) as string;
+}
+
+/**
+ * Wrap a same-origin script URL (service worker, worker) in a TrustedScriptURL.
+ * Cross-origin URLs throw when the API exists; without Trusted Types the string is returned.
+ */
+export function trustedScriptURL(s: string): string {
+  const policy = getPolicy();
+  if (!policy) return s;
+  return policy.createScriptURL(s) as string;
 }
