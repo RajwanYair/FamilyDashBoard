@@ -23,7 +23,10 @@ vi.mock("@/core/provider", () => ({
   recordProviderSuccess: vi.fn(),
 }));
 vi.mock("@/core/diag", () => ({ diagLog: vi.fn() }));
-vi.mock("@/core/provider-toast", () => ({ notifyProviderBlocked: vi.fn() }));
+vi.mock("@/core/provider-toast", () => ({
+  notifyProviderBlocked: vi.fn(),
+  hasIncidentToast: vi.fn().mockReturnValue(false),
+}));
 
 import { createCachedProviderAdapter } from "@/core/provider-adapter";
 import { cGet, cGetStale } from "@/core/cache";

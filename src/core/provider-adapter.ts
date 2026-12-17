@@ -1,7 +1,7 @@
 import { cGet, cGetStale, cSet } from "./cache";
 import { getProviderHealth, recordProviderFailure, recordProviderSuccess } from "./provider";
 import { diagLog } from "./diag";
-import { notifyProviderBlocked } from "./provider-toast";
+import { hasIncidentToast, notifyProviderBlocked } from "./provider-toast";
 import type { ProviderFailureStage } from "./provider";
 import type { ProviderAdapter, ProviderResult } from "../types/provider";
 
@@ -98,7 +98,7 @@ export function createCachedProviderAdapter<T>(
         // when health flips to "down" and
         // there is no stale fallback, surface a rate-limited toast so the user
         // knows the card is firewalled instead of just staring at a spinner.
-        if (stale === null && getProviderHealth(id).status === "down") {
+        if (stale === null && getProviderHealth(id).status === "down" && !hasIncidentToast(id)) {
           notifyProviderBlocked(id, displayName);
         }
         return {

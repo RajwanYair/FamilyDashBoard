@@ -28,7 +28,19 @@ const _lastNotifyAt = new Map<string, number>();
 // Track whether each provider was previously non-ok so recovery toasts only
 // fire when the provider actually came back from a real degraded/down state.
 const _wasNonOk = new Set<string>();
+// Providers whose current incident already surfaced a toast (one per incident).
+const _incidentToasted = new Set<string>();
 let _unsubscribe: (() => void) | null = null;
+
+/** While the device is offline every provider fails; the offline indicator covers it. */
+function isOffline(): boolean {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+/** True when the provider's open incident has already shown its single toast. */
+export function hasIncidentToast(providerId: string): boolean {
+  return _incidentToasted.has(providerId);
+}
 
 /**
  * Notify the user that a provider appears blocked by the network. Rate-limited
@@ -42,6 +54,7 @@ export function notifyProviderBlocked(
   displayName: string,
   now: number = nowMs(),
 ): boolean {
+  if (isOffline()) return false;
   const last = _lastNotifyAt.get(providerId);
   if (last !== undefined && now - last < RATE_LIMIT_MS) {
     return false;
@@ -56,6 +69,7 @@ export function notifyProviderBlocked(
  * Notify the user that a provider has degraded. Rate-limited per provider.
  */
 export function notifyProviderDegraded(providerId: string, now: number = nowMs()): boolean {
+  if (isOffline()) return false;
   const key = `${providerId}:degraded`;
   const last = _lastNotifyAt.get(key);
   if (last !== undefined && now - last < RATE_LIMIT_MS) {
@@ -82,22 +96,24 @@ function notifyProviderRecovered(providerId: string, now: number = nowMs()): boo
 }
 
 /**
- * Wire the automatic degradation + recovery toast listener.
+ * Wire the automatic incident toast listener. An incident runs from a provider's
+ * first non-ok status until it recovers and gets at most one opening toast plus
+ * one recovery toast; escalating from degraded to down stays silent (the status
+ * is visible in diagnostics) and nothing is shown while the device is offline.
  * Call once during app init.
  */
 export function initProviderDegradationToasts(): void {
   if (_unsubscribe !== null) return;
   _unsubscribe = onProviderStatusChange((id: string, newStatus: ProviderStatus) => {
-    if (newStatus === "degraded") {
-      _wasNonOk.add(id);
-      notifyProviderDegraded(id);
-    } else if (newStatus === "down") {
-      _wasNonOk.add(id);
-      notifyProviderBlocked(id, id);
-    } else if (newStatus === "ok" && _wasNonOk.has(id)) {
-      _wasNonOk.delete(id);
-      notifyProviderRecovered(id);
+    if (newStatus === "ok") {
+      if (_wasNonOk.delete(id) && _incidentToasted.delete(id)) notifyProviderRecovered(id);
+      return;
     }
+    if (_wasNonOk.has(id)) return;
+    _wasNonOk.add(id);
+    const shown =
+      newStatus === "degraded" ? notifyProviderDegraded(id) : notifyProviderBlocked(id, id);
+    if (shown) _incidentToasted.add(id);
   });
 }
 
@@ -110,4 +126,5 @@ export function _resetProviderToast(): void {
   _unsubscribe = null;
   _lastNotifyAt.clear();
   _wasNonOk.clear();
+  _incidentToasted.clear();
 }
