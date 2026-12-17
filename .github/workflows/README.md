@@ -97,12 +97,12 @@ If a change adds a new required quality gate, add it to `ci.yml` rather than cre
 
 - The root preview and CI jobs install the shared toolchain through `.github/ci/install-tools.sh`; Worker installation uses its committed lockfile via `npm ci --ignore-scripts`. Cloudflare Workers types 5.x satisfies the locked Wrangler peer requirement; no legacy peer bypass is used. Preview publication is skipped when the repository's Cloudflare Pages credentials are not configured; the build remains validated.
 - The Security workflow audits three scopes: root production dependencies at moderate or higher, the whole root tree (dev tooling included) at high or higher, and the committed `worker/package-lock.json` at moderate or higher. Dev tooling never ships to the browser, and some tools have unpatched moderate advisories (for example `license-checker`, `markdown-link-check` and Stryker transitives), so their moderate findings are reviewed in the roadmap rather than blocking. Refresh the lockfiles with fresh registry metadata (`npm install --prefer-online`; a local `prefer-offline` npm setting can return stale metadata), then require clean audits and typechecks. Do not use `npm audit fix --force` or hand-edit a lockfile. The Worker lockfile overrides Wrangler's transitive `undici` pin to `7.30.5`.
-- CI explicitly installs the YAML parser used by workflow regression tests and pins Prettier 3.8.3 to the verified shared formatter. Upgrade formatting locally and in CI together; a floating range produced inconsistent formatting failures with 3.9.6.
-- Scorecard is pinned to upstream v2.4.4, which uses GHCR instead of the GCR image that failed with a registry billing error.
+- CI explicitly installs the YAML parser used by workflow regression tests. Prettier is pinned in `package.json` and the lockfile (3.10.3); upgrade it only together with a repository-wide `prettier --write` so local and CI formatting agree.
+- Scorecard is pinned to the upstream action (v2.6.0), which uses GHCR instead of the GCR image that failed with a registry billing error.
 - Windows workspace tasks explicitly select `pwsh.exe`; PowerShell failure checks must not execute under `cmd`.
 - Copilot setup targets Node 24 and uses the committed root lockfile through the repository-local CI installer.
 - A successful historical release does not validate a new commit. Record CI, Pages, security, and tagged-release results against their exact SHAs.
-- Existing checkout/setup-node v4 pins still emit Node runtime deprecation notices on hosted runners. A verified runtime-native action migration requires revising the repository's explicit v4 policy; forcing Node 24 alone does not resolve these notices.
+- All actions are SHA-pinned to their latest releases (2026-12-17), including the Node 24 majors of `checkout` (v7) and `setup-node` (v7), which removes the Node 20 runtime deprecation notices.
 
 ## Change Rules
 

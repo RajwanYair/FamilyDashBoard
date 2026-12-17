@@ -1,6 +1,6 @@
 # GitHub Copilot Instructions — FamilyDashBoard v15.8.0
 
-> TypeScript modular TV dashboard (`src/`) · Hebrew RTL · 7 themes · 12 cards · Vite 8 + TS 6.0.3 + Vitest 4.1.6 · Windows + PowerShell
+> TypeScript modular TV dashboard (`src/`) · Hebrew RTL · 7 themes · 12 cards · Vite 8 + TS 6.0.3 + Vitest 5.1.2 · Windows + PowerShell
 > Canonical gate: `npm run check`. Focused: `npm exec --no -- vitest run <file>` · `npm exec --no -- eslint <path> --max-warnings 0`. Coverage thresholds: `vitest.config.ts`.
 > Tooling, agents, prompts, skills, hooks, MCP and token-saving tips: see [AGENTS.md](AGENTS.md). Keep this file short — it loads on every request.
 
@@ -20,7 +20,7 @@
 
 - Windows commands use PowerShell. Use `npm run check` as the canonical gate and run the narrowest relevant check first.
 - Keep generated reports and intermediates under `$env:TEMP/FamilyDashBoard/`, not in the workspace.
-- CI is `.github/workflows/ci.yml`; keep `actions/checkout@v4` and `actions/setup-node@v4`, and make bundle-size failures exit non-zero.
+- CI is `.github/workflows/ci.yml`; keep SHA-pinned `actions/checkout` and `actions/setup-node` on their current Node 24 majors (v7), and make bundle-size failures exit non-zero.
 - Before tagging a release, follow `.github/instructions/pre-release.instructions.md` and require all gates to pass.
 - For release, cache/fetch, CSS, TypeScript, tests, and LAN/mobile details, use the matching file-scoped instructions or skills instead of duplicating them here.
 

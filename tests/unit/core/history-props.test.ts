@@ -5,7 +5,7 @@
  * Complements the concrete unit tests in history.test.ts.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, it } from "vitest";
 import { sparklineSvg } from "../../../src/core/history";
 

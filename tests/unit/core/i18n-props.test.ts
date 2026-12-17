@@ -6,7 +6,7 @@
  * they are ideal property-test targets.
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { t, getLocalizedCardTitle, getInterfaceDirection } from "@/core/i18n";
 
 describe("i18n — fast-check properties (IP1-IP5 )", () => {

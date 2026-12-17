@@ -5,7 +5,7 @@ description: "Use when: locating files, cache/fetch/SW architecture, keyboard sh
 
 # FamilyDashBoard — v15.8.0
 
-TypeScript modular TV dashboard · Vite 8 + TS 6.0.3 + Vitest 4.1.6 · Hebrew RTL · no runtime dependencies · 1920×1080+ always-on display · 7 themes · 3 screen modes · 12 cards
+TypeScript modular TV dashboard · Vite 8 + TS 6.0.3 + Vitest 5.1.2 · Hebrew RTL · no runtime dependencies · 1920×1080+ always-on display · 7 themes · 3 screen modes · 12 cards
 
 > **Tooling**: root tools resolve from this repo's manifest and lockfile (`npm ci --ignore-scripts`). Worker deps live in `worker/`, CI uses `.github/ci/install-tools.sh`, shared configs are vendored in `tooling/`.
 > **Validation**: `npm run check` is the canonical gate. Windows + PowerShell only (rule 31).

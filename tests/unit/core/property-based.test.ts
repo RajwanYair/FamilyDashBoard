@@ -10,7 +10,7 @@
  *   3. parseICS — no throw, correct array return
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 // ─── Cache properties ─────────────────────────────────────────────────────────

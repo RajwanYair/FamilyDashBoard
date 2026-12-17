@@ -4,7 +4,7 @@
  * Uses fast-check to verify structural invariants for the cross-card signal bus.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, describe, it, expect } from "vitest";
 import {
   globalSync,

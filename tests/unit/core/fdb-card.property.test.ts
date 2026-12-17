@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { FdbCard } from "@/core/fdb-card";
 
 // ── Top-level mocks (hoisted by vitest) ──────────────────────────────────────

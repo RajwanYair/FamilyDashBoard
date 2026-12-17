@@ -5,7 +5,7 @@
  * action arrays. Complements the concrete unit tests in keymap.test.ts.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, afterEach, describe, it, expect } from "vitest";
 import { buildHelpRows, sortKeyEntries } from "@/core/keymap";
 import type { KeyboardAction } from "@/ui/keyboard";

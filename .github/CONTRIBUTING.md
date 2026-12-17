@@ -1,6 +1,6 @@
 # Contributing to FamilyDashBoard
 
-> TypeScript modular TV dashboard · Vite 8 + TS 6.0.3 + Vitest 4.1.5 · Hebrew RTL
+> TypeScript modular TV dashboard · Vite 8 + TS 6.0.3 + Vitest 5.1.2 · Hebrew RTL
 
 Thank you for your interest in contributing! This guide covers everything you need to get started.
 

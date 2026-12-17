@@ -2,7 +2,7 @@
  * fast-check property tests for src/core/error-tracker.ts
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   clearErrors,
   formatErrorEntry,

@@ -15,7 +15,7 @@
  *   5. Disposed effects never run again, no matter what writes follow.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, it, expect } from "vitest";
 import { signal, computed, effect, batch } from "@/core/signals";
 

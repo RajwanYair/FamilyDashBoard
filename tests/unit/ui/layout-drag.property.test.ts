@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, afterEach } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { readCurrentLayout, resetLayout } from "@/ui/layout-drag";
 
 // ── LD1: readCurrentLayout returns 3-tuple of arrays ─────────────────────────

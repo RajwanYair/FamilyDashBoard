@@ -10,7 +10,7 @@
  *  - loadCard rejects on unregistered ids
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { registerCard, getCard, listCards, loadCard } from "@/core/card-registry";
 import type { CardDefinition, CardRegistryEntry } from "@/types/card";
 
