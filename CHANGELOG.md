@@ -9,7 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 
 - 🔒 **fix(calendar)**: private calendar feed URLs (credentials, secret token or long opaque path segment) are no longer sent through third-party CORS proxies; the dashboard logs `FDB-028` and uses only the direct fetch and the owner's Worker
 - 🔒 **fix(config)**: share links (`#cfg=`) no longer include `calendarUrls`
-
+- ✨ **feat(core)**: provider toasts follow incidents — one opening toast and one recovery toast per incident, silent degraded-to-down escalation, and no provider toasts while the device is offline
 - 🔧 **ci(deploy-worker)**: the Worker deploy step is skipped with a visible warning and a "Worker NOT deployed" job summary when `CLOUDFLARE_API_TOKEN` is not configured, instead of failing the run; typecheck still runs
 - 📝 **docs(ci)**: workflow README lists the real secret names (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)
 - 📝 **docs(roadmap)**: v15.8.0 release evidence recorded; Increment F (post-v15.8 sustainability) added

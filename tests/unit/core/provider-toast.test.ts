@@ -11,6 +11,7 @@ import {
   notifyProviderBlocked,
   notifyProviderDegraded,
   initProviderDegradationToasts,
+  hasIncidentToast,
   _resetProviderToast,
 } from "@/core/provider-toast";
 import {
@@ -101,14 +102,57 @@ describe("initProviderDegradationToasts", () => {
     expect(vi.mocked(showToast).mock.calls[0]?.[0]).toContain("api");
   });
 
-  it("fires blocked toast when provider transitions to down", () => {
+  it("keeps escalation from degraded to down silent within one incident", () => {
     initProviderDegradationToasts();
-    recordProviderFailure("api"); // degraded
+    recordProviderFailure("api"); // degraded -> the one opening toast
+    expect(showToast).toHaveBeenCalledTimes(1);
     vi.clearAllMocks();
     recordProviderFailure("api"); // still degraded (consecutiveFails=2)
     recordProviderFailure("api"); // down (consecutiveFails=3)
+    expect(showToast).not.toHaveBeenCalled();
+    expect(hasIncidentToast("api")).toBe(true);
+  });
+
+  it("shows exactly one recovery toast that closes the incident", () => {
+    initProviderDegradationToasts();
+    recordProviderFailure("api");
+    recordProviderFailure("api");
+    recordProviderFailure("api");
+    vi.clearAllMocks();
+    recordProviderSuccess("api");
+    recordProviderSuccess("api");
     expect(showToast).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(showToast).mock.calls[0]?.[0]).toContain("חסום");
+    expect(vi.mocked(showToast).mock.calls[0]?.[0]).toContain("חזר לתקינות");
+    expect(hasIncidentToast("api")).toBe(false);
+  });
+
+  it("stays silent while the device is offline and shows no recovery toast", () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    initProviderDegradationToasts();
+    recordProviderFailure("api");
+    recordProviderFailure("api");
+    recordProviderFailure("api");
+    recordProviderSuccess("api");
+    expect(showToast).not.toHaveBeenCalled();
+    expect(hasIncidentToast("api")).toBe(false);
+    online.mockRestore();
+  });
+
+  it("does not surface direct notifications while offline", () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    expect(notifyProviderBlocked("currency", "Currency", 1_000_000)).toBe(false);
+    expect(notifyProviderDegraded("weather", 1_000_000)).toBe(false);
+    expect(showToast).not.toHaveBeenCalled();
+    online.mockRestore();
+  });
+
+  it("tracks incidents per provider independently", () => {
+    initProviderDegradationToasts();
+    recordProviderFailure("a");
+    recordProviderFailure("b");
+    expect(showToast).toHaveBeenCalledTimes(2);
+    expect(hasIncidentToast("a")).toBe(true);
+    expect(hasIncidentToast("b")).toBe(true);
   });
 
   it("fires a recovery toast after a provider returns to ok", () => {

@@ -18,13 +18,14 @@ vi.mock("@/core/diag", () => ({
 
 vi.mock("@/core/provider-toast", () => ({
   notifyProviderBlocked: vi.fn(),
+  hasIncidentToast: vi.fn().mockReturnValue(false),
 }));
 
 import { createCachedProviderAdapter, ProviderAdapterError } from "@/core/provider-adapter";
 import { cGet, cGetStale, cSet } from "@/core/cache";
 import { getProviderHealth, recordProviderFailure, recordProviderSuccess } from "@/core/provider";
 import { diagLog } from "@/core/diag";
-import { notifyProviderBlocked } from "@/core/provider-toast";
+import { hasIncidentToast, notifyProviderBlocked } from "@/core/provider-toast";
 
 describe("createCachedProviderAdapter", () => {
   beforeEach(() => {
@@ -233,6 +234,24 @@ describe("createCachedProviderAdapter", () => {
       id: "demo5",
       displayName: "Demo Five",
       cacheKey: "demo5-key",
+      cacheTtl: 60,
+      fetchFresh: vi.fn().mockRejectedValue(new Error("blocked")),
+    });
+
+    await adapter.fetch();
+
+    expect(notifyProviderBlocked).not.toHaveBeenCalled();
+  });
+
+  it("does NOT call notifyProviderBlocked when the incident already showed its toast", async () => {
+    vi.mocked(cGetStale).mockReturnValue(null);
+    vi.mocked(getProviderHealth).mockReturnValue({ status: "down" });
+    vi.mocked(hasIncidentToast).mockReturnValue(true);
+
+    const adapter = createCachedProviderAdapter({
+      id: "demo6",
+      displayName: "Demo Six",
+      cacheKey: "demo6-key",
       cacheTtl: 60,
       fetchFresh: vi.fn().mockRejectedValue(new Error("blocked")),
     });
