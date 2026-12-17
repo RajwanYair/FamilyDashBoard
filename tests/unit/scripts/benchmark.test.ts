@@ -9,9 +9,26 @@ const source = readFileSync(
   "utf8",
 );
 const runner = source.slice(
-  source.indexOf("function runTests()"),
+  source.indexOf("function runTests("),
   source.indexOf("function formatMs"),
 );
+const checks = source.slice(
+  source.indexOf("function fileViolation"),
+  source.indexOf("// A file that is slow only"),
+);
+
+function evaluateFile(duration: number, baselineMs: number | undefined) {
+  const baseline = { files: { "a.test.ts": baselineMs } };
+  return runInNewContext(
+    `${checks}\ncheckFiles([{ path: "a.test.ts", duration: ${duration} }], baseline);`,
+    {
+      baseline,
+      REGRESSION_THRESHOLD: 0.5,
+      ABSOLUTE_SLOW_FILE_MS: 30000,
+      formatMs: (ms: number) => `${ms}ms`,
+    },
+  ) as { path: string; message: string }[];
+}
 
 function startRunner() {
   const child = Object.assign(new EventEmitter(), { kill: vi.fn() });
@@ -46,6 +63,24 @@ function startRunner() {
     },
   };
 }
+
+describe("benchmark per-file regression check", () => {
+  it("flags growth beyond both the ratio and the noise floor", () => {
+    expect(evaluateFile(10680, 6250)).toHaveLength(1);
+  });
+
+  it("ignores growth inside the noise floor", () => {
+    expect(evaluateFile(4000, 1000)).toHaveLength(0);
+  });
+
+  it("flags the absolute cap even without a baseline", () => {
+    expect(evaluateFile(31000, undefined)).toHaveLength(1);
+  });
+
+  it("passes files that are not in the baseline", () => {
+    expect(evaluateFile(9000, undefined)).toHaveLength(0);
+  });
+});
 
 describe("benchmark process completion", () => {
   beforeEach(() => {

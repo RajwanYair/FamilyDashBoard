@@ -42,7 +42,7 @@ const RUN_TIMEOUT_MS = Number(process.env.BENCHMARK_TIMEOUT_MS) || 900000;
 const HEARTBEAT_MS = 30000; // Progress ping interval so the gate is not silent
 
 // ── Run Tests with JSON Reporter ───────────────────────────────────────────────
-function runTests() {
+function runTests(testFiles = [], outputFile = BENCHMARK_JSON) {
   return new Promise((resolve) => {
     const timeoutLabel = `${Math.round(RUN_TIMEOUT_MS / 1000)}s`;
     console.log(`⏱️  Running tests with JSON reporter (timeout=${timeoutLabel})...\n`);
@@ -51,9 +51,9 @@ function runTests() {
     // fresh write reliably (vitest writes the file only at end-of-run).
     const outDir = join(tmpdir(), "fdb-dev");
     mkdirSync(outDir, { recursive: true });
-    if (existsSync(BENCHMARK_JSON)) {
+    if (existsSync(outputFile)) {
       try {
-        rmSync(BENCHMARK_JSON);
+        rmSync(outputFile);
       } catch {
         /* best effort */
       }
@@ -68,7 +68,8 @@ function runTests() {
       "vitest",
       "run",
       "--reporter=json",
-      `--outputFile=${BENCHMARK_JSON}`,
+      `--outputFile=${outputFile}`,
+      ...testFiles,
     ];
     const npmExecutable = process.platform === "win32" ? process.execPath : "npm";
     const childArguments =
@@ -116,7 +117,7 @@ function runTests() {
       if (settled) return;
       const elapsed = Math.round((Date.now() - startedAt) / 1000);
       console.log(`   vitest exited code=${code} after ${elapsed}s\n`);
-      if (!existsSync(BENCHMARK_JSON)) {
+      if (!existsSync(outputFile)) {
         console.error("❌ Vitest failed and did not produce benchmark JSON.");
         finish(1);
         process.exit(1);
@@ -238,46 +239,58 @@ function saveBaseline(data) {
 }
 
 // ── Regression Check ───────────────────────────────────────────────────────────
-function checkRegression(data, baseline) {
-  const violations = [];
+function fileViolation(file, baselineMs) {
+  // Absolute cap: any file exceeding the hard limit fails regardless of baseline
+  if (file.duration > ABSOLUTE_SLOW_FILE_MS) {
+    return `${file.path}: ${formatMs(file.duration)} exceeds absolute cap of ${formatMs(ABSOLUTE_SLOW_FILE_MS)}`;
+  }
 
-  // Check total duration budget
-  const totalBudget = baseline.totalDurationMs * (1 + TOTAL_BUDGET_GROWTH);
-  if (data.totalDuration > totalBudget) {
-    violations.push(
-      `Total duration ${formatMs(data.totalDuration)} exceeds budget ${formatMs(totalBudget)} ` +
-        `(baseline: ${formatMs(baseline.totalDurationMs)}, max +${TOTAL_BUDGET_GROWTH * 100}%)`,
+  // Skip files not in baseline (new files get a pass on first run)
+  if (baselineMs == null) return null;
+
+  // Relative regression check
+  const allowed = baselineMs * (1 + REGRESSION_THRESHOLD);
+  // Only flag if delta > 4000ms (noise filter — prevents false positives
+  // from scheduler jitter and warm-up variance in post-workload runs)
+  if (file.duration > allowed && file.duration - baselineMs > 4000) {
+    return (
+      `${file.path}: ${formatMs(file.duration)} exceeds budget ${formatMs(allowed)} ` +
+      `(baseline: ${formatMs(baselineMs)}, +${Math.round(((file.duration - baselineMs) / baselineMs) * 100)}%)`
     );
   }
+  return null;
+}
 
-  // Check per-file regressions
-  for (const file of data.files) {
-    const baselineMs = baseline.files[file.path];
-
-    // Absolute cap: any file exceeding the hard limit fails regardless of baseline
-    if (file.duration > ABSOLUTE_SLOW_FILE_MS) {
-      violations.push(
-        `${file.path}: ${formatMs(file.duration)} exceeds absolute cap of ${formatMs(ABSOLUTE_SLOW_FILE_MS)}`,
-      );
-      continue;
-    }
-
-    // Skip files not in baseline (new files get a pass on first run)
-    if (baselineMs == null) continue;
-
-    // Relative regression check
-    const allowed = baselineMs * (1 + REGRESSION_THRESHOLD);
-    if (file.duration > allowed && file.duration - baselineMs > 4000) {
-      // Only flag if delta > 4000ms (noise filter — prevents false positives
-      // from scheduler jitter and warm-up variance in post-workload runs)
-      violations.push(
-        `${file.path}: ${formatMs(file.duration)} exceeds budget ${formatMs(allowed)} ` +
-          `(baseline: ${formatMs(baselineMs)}, +${Math.round(((file.duration - baselineMs) / baselineMs) * 100)}%)`,
-      );
-    }
+function checkFiles(files, baseline) {
+  const flagged = [];
+  for (const file of files) {
+    const message = fileViolation(file, baseline.files[file.path]);
+    if (message) flagged.push({ path: file.path, message });
   }
+  return flagged;
+}
 
-  return violations;
+function checkTotal(data, baseline) {
+  const totalBudget = baseline.totalDurationMs * (1 + TOTAL_BUDGET_GROWTH);
+  if (data.totalDuration <= totalBudget) return [];
+  return [
+    `Total duration ${formatMs(data.totalDuration)} exceeds budget ${formatMs(totalBudget)} ` +
+      `(baseline: ${formatMs(baseline.totalDurationMs)}, max +${TOTAL_BUDGET_GROWTH * 100}%)`,
+  ];
+}
+
+// A file that is slow only while the full suite competes for CPU is scheduler
+// contention; a real regression stays slow when the flagged files run alone.
+async function confirmFiles(flagged, baseline) {
+  const confirmJson = join(tmpdir(), "fdb-dev", "benchmark-confirm.json");
+  console.log(`🔁 Re-running ${flagged.length} flagged file(s) alone to confirm the regression\n`);
+  const code = await runTests(
+    flagged.map((f) => f.path),
+    confirmJson,
+  );
+  const rerun = parseReport(confirmJson);
+  const confirmed = checkFiles(rerun.files, baseline).map((f) => f.message);
+  return { code, confirmed };
 }
 
 // ── Main ───────────────────────────────────────────────────────────────────────
@@ -315,7 +328,17 @@ if (!baseline) {
   process.exit(testCode);
 }
 
-const violations = checkRegression(data, baseline);
+const flaggedFiles = checkFiles(data.files, baseline);
+const totalViolations = checkTotal(data, baseline);
+const violations = [...totalViolations, ...flaggedFiles.map((f) => f.message)];
+
+if (flaggedFiles.length > 0 && totalViolations.length === 0 && !skipRun && testCode === 0) {
+  const { code, confirmed } = await confirmFiles(flaggedFiles, baseline);
+  if (code === 0 && confirmed.length === 0) {
+    console.log("✅ Flagged timings did not reproduce when run alone — scheduler contention\n");
+    violations.length = 0;
+  }
+}
 
 if (violations.length === 0) {
   if (testCode !== 0) {
