@@ -108,6 +108,36 @@ describe("createCachedProviderAdapter", () => {
     expect(recordProviderFailure).toHaveBeenCalledWith("demo-parse", "parse");
   });
 
+  it("classifies an HTTP 429 failure as rate-limited", async () => {
+    const adapter = createCachedProviderAdapter({
+      id: "demo-429",
+      displayName: "Demo 429",
+      cacheKey: "demo-429-key",
+      cacheTtl: 123,
+      fetchFresh: vi
+        .fn()
+        .mockRejectedValue(Object.assign(new Error("All proxies failed"), { status: 429 })),
+    });
+
+    await adapter.fetch();
+
+    expect(recordProviderFailure).toHaveBeenCalledWith("demo-429", "rate-limited");
+  });
+
+  it("keeps other HTTP statuses as unknown failures", async () => {
+    const adapter = createCachedProviderAdapter({
+      id: "demo-500",
+      displayName: "Demo 500",
+      cacheKey: "demo-500-key",
+      cacheTtl: 123,
+      fetchFresh: vi.fn().mockRejectedValue(Object.assign(new Error("boom"), { status: 500 })),
+    });
+
+    await adapter.fetch();
+
+    expect(recordProviderFailure).toHaveBeenCalledWith("demo-500", "unknown");
+  });
+
   it("returns a cache failure when the fresh cache read throws", async () => {
     vi.mocked(cGet).mockImplementationOnce(() => {
       throw new Error("storage unavailable");
