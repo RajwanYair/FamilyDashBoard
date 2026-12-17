@@ -1453,7 +1453,7 @@ describe("Calendar — parseICS RFC 5545 fuzz: additions", () => {
     expect(events[0]!.summary).toBe("Board Meeting");
   });
 
-  it("handles STATUS:CANCELLED without crashing", () => {
+  it("drops STATUS:CANCELLED events without crashing", () => {
     const ics = [
       "BEGIN:VCALENDAR",
       "BEGIN:VEVENT",
@@ -1465,7 +1465,7 @@ describe("Calendar — parseICS RFC 5545 fuzz: additions", () => {
     ].join("\n");
     expect(() => parseICS(ics, 0)).not.toThrow();
     const events = parseICS(ics, 0);
-    expect(events).toHaveLength(1);
+    expect(events).toHaveLength(0);
   });
 
   it("handles PRIORITY and TRANSP properties without crashing", () => {
@@ -2536,10 +2536,10 @@ describe("Calendar — parseICS RFC 5545 fuzz: extended property surface", () =>
     }
   });
 
-  it("accepts STATUS:TENTATIVE|CONFIRMED|CANCELLED", () => {
+  it("accepts STATUS:TENTATIVE|CONFIRMED and drops CANCELLED", () => {
     for (const v of ["TENTATIVE", "CONFIRMED", "CANCELLED"]) {
       const ics = wrap(["DTSTART:20290601T100000Z", "SUMMARY:S", `STATUS:${v}`]);
-      expect(parseICS(ics, 0)).toHaveLength(1);
+      expect(parseICS(ics, 0)).toHaveLength(v === "CANCELLED" ? 0 : 1);
     }
   });
 
@@ -3516,5 +3516,54 @@ describe("proximityLabel", () => {
   it("returns empty string for > 60 minutes", () => {
     expect(proximityLabel(61 * 60_000)).toBe("");
     expect(proximityLabel(120 * 60_000)).toBe("");
+  });
+});
+
+describe("Calendar — parseICS cancelled and edge events (S04-R3)", () => {
+  const wrap = (body: string): string =>
+    `BEGIN:VCALENDAR\nBEGIN:VEVENT\n${body}\nEND:VEVENT\nEND:VCALENDAR`;
+
+  it("skips a STATUS:CANCELLED event in any case", () => {
+    expect(parseICS(wrap("DTSTART:20261220T090000Z\nSUMMARY:Gone\nSTATUS:CANCELLED"))).toHaveLength(
+      0,
+    );
+    expect(parseICS(wrap("DTSTART:20261220T090000Z\nSUMMARY:Gone\nstatus:cancelled"))).toHaveLength(
+      0,
+    );
+  });
+
+  it("keeps confirmed and tentative events", () => {
+    const text = [
+      wrap("DTSTART:20261220T090000Z\nSUMMARY:Sure\nSTATUS:CONFIRMED"),
+      wrap("DTSTART:20261221T090000Z\nSUMMARY:Maybe\nSTATUS:TENTATIVE"),
+    ].join("\n");
+    expect(parseICS(text).map((e) => e.summary)).toEqual(["Sure", "Maybe"]);
+  });
+
+  it("drops only the cancelled event from a mixed feed", () => {
+    const text = [
+      wrap("DTSTART:20261220T090000Z\nSUMMARY:Keep"),
+      wrap("DTSTART:20261221T090000Z\nSUMMARY:Drop\nSTATUS:CANCELLED"),
+    ].join("\n");
+    expect(parseICS(text).map((e) => e.summary)).toEqual(["Keep"]);
+  });
+
+  it("does not treat a status word inside the description as cancellation", () => {
+    const events = parseICS(
+      wrap("DTSTART:20261220T090000Z\nSUMMARY:Talk\nDESCRIPTION:STATUS:CANCELLED soon"),
+    );
+    expect(events).toHaveLength(1);
+  });
+
+  it("marks a date-only start as all-day and keeps an overnight timed span", () => {
+    const allDay = parseICS(wrap("DTSTART;VALUE=DATE:20261220\nSUMMARY:Holiday"));
+    expect(allDay[0]?.allDay).toBe(true);
+    const overnight = parseICS(
+      wrap("DTSTART:20261220T220000Z\nDTEND:20261221T060000Z\nSUMMARY:Night"),
+    );
+    expect(overnight[0]?.allDay).toBe(false);
+    expect((overnight[0]?.end.getTime() ?? 0) - (overnight[0]?.start.getTime() ?? 0)).toBe(
+      8 * 3_600_000,
+    );
   });
 });

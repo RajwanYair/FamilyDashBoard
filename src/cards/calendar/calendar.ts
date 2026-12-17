@@ -134,6 +134,8 @@ export function parseICS(text: string, icsIndex = 0): CalendarEvent[] {
     const dtRaw = get("DTSTART") ?? "";
     const summaryRaw = get("SUMMARY");
     if (!dtRaw || !summaryRaw) continue;
+    // A cancelled occurrence must not appear on the agenda or drive the next-event countdown.
+    if (get("STATUS")?.toUpperCase() === "CANCELLED") continue;
     const start = parseICSDate(dtRaw);
     if (!start) continue;
     const allDay = dtRaw.length === 8;
