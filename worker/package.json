@@ -12,13 +12,13 @@
         "node": ">=20.3.0"
     },
     "dependencies": {
-        "hono": "^4.13.5",
-        "valibot": "^1.4.2"
+        "hono": "^4.13.23",
+        "valibot": "^1.5.0"
     },
     "devDependencies": {
-        "@cloudflare/workers-types": "^5.20260907.1",
+        "@cloudflare/workers-types": "^5.20261128.1",
         "typescript": "^6.0.3",
-        "wrangler": "^4.129.0"
+        "wrangler": "^4.169.0"
     },
     "overrides": {
         "undici": "7.29.0"

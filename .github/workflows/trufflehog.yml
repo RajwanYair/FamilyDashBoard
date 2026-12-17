@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 0
 
       - name: TruffleHog OSS — only verified findings
-        uses: trufflesecurity/trufflehog@37b77001d0174ebec2fcca2bd83ff83a6d45a3ab # v3.95.3
+        uses: trufflesecurity/trufflehog@31ce31ee1abbcc7dc8eee5764c17121c3044c8b2 # v3.99.7
         with:
           path: ./
           # Push events: compare before..after to avoid BASE==HEAD false-failure.
