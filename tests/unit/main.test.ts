@@ -15,7 +15,7 @@ vi.mock("@/core/cache", () => ({
   migrateLocalStorageToIdb: vi.fn().mockResolvedValue(0),
   cEvictIdb: vi.fn().mockResolvedValue(0),
 }));
-vi.mock("@/core/idle", () => ({ initVisibility: vi.fn() }));
+vi.mock("@/core/idle", () => ({ initVisibility: vi.fn(), onWakeRefresh: vi.fn() }));
 vi.mock("@/core/sw-register", () => ({
   registerSW: vi.fn().mockResolvedValue(undefined),
   unregisterSW: vi.fn().mockResolvedValue(0),
@@ -123,7 +123,7 @@ import { applySeasonClass, applyHiddenCards, applyCardLayout, applyCardSizes, in
 import { diagLog, getDiagEntries } from "@/core/diag";
 import { flushVitalsReport } from "@/core/vitals-reporter";
 import { cEvict, hydrateFromIdb, migrateLocalStorageToIdb } from "@/core/cache";
-import { initVisibility } from "@/core/idle";
+import { initVisibility, onWakeRefresh } from "@/core/idle";
 import { registerSW } from "@/core/sw-register";
 import { loadConfig, saveConfig, loadConfigFromHash } from "@/core/config";
 import { initTheme, checkAutoTheme } from "@/ui/theme";
@@ -258,6 +258,17 @@ describe("Main — init() core setup", () => {
   it("calls initVisibility", () => {
     init();
     expect(initVisibility).toHaveBeenCalled();
+  });
+
+  it("registers a wake refresh that re-initialises the cards once", () => {
+    vi.useFakeTimers();
+    init();
+    const wake = vi.mocked(onWakeRefresh).mock.calls[0]?.[0];
+    expect(typeof wake).toBe("function");
+    vi.mocked(initWeatherCard).mockClear();
+    wake?.();
+    vi.advanceTimersByTime(10_000);
+    expect(initWeatherCard).toHaveBeenCalledTimes(1);
   });
 
   it("calls initTheme", () => {

@@ -25,6 +25,7 @@ const _pageVisible = signal<boolean>(true);
 export const pageVisibleSignal: ReadonlySignal<boolean> = _pageVisible;
 let lastHiddenAt: number | null = null;
 const visibilityCallbacks: Array<(visible: boolean) => void> = [];
+const wakeCallbacks: Array<() => void> = [];
 
 export function isPageVisible(): boolean {
   // Use peek() so callers that happen to be inside an active effect do NOT
@@ -40,6 +41,11 @@ export function shouldWakeRefresh(): boolean {
   return lastHiddenAt !== null && Date.now() - lastHiddenAt > WAKE_REFRESH_MS;
 }
 
+/** Run `cb` once each time the page becomes visible after being hidden longer than WAKE_REFRESH_MS. */
+export function onWakeRefresh(cb: () => void): void {
+  wakeCallbacks.push(cb);
+}
+
 function handleVisibilityChange(): void {
   const visible = !document.hidden;
   _pageVisible.value = visible;
@@ -48,10 +54,12 @@ function handleVisibilityChange(): void {
     lastHiddenAt = Date.now();
     diagLog("[visibility] Page hidden");
   } else {
+    const woke = shouldWakeRefresh();
     const wasAway =
       lastHiddenAt !== null ? `(away ${Math.round((Date.now() - lastHiddenAt) / 1000)}s)` : "";
     diagLog(`[visibility] Page visible ${wasAway}`);
     lastHiddenAt = null;
+    if (woke) for (const cb of wakeCallbacks) cb();
   }
 
   for (const cb of visibilityCallbacks) {

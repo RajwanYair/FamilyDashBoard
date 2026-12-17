@@ -27,7 +27,7 @@ import "./cards/countdown/countdown.css";
 // ── Core ──
 import { diagLog, getDiagEntries } from "./core/diag";
 import { cEvict, hydrateFromIdb, migrateLocalStorageToIdb, cEvictIdb } from "./core/cache";
-import { initVisibility } from "./core/idle";
+import { initVisibility, onWakeRefresh } from "./core/idle";
 import { registerSW, unregisterSW } from "./core/sw-register";
 import { loadConfig, saveConfig, loadConfigFromHash } from "./core/config";
 import { ECFG_PREFIX } from "./core/config-crypto";
@@ -261,6 +261,8 @@ export function init(): void {
   void cEvictIdb();
   applySeasonClass();
   initVisibility();
+  // After the display slept past WAKE_REFRESH_MS, refresh every card once (staggered, lock-guarded).
+  onWakeRefresh(refreshAllCardsStaggered);
 
   // UI modules
   initTheme();
