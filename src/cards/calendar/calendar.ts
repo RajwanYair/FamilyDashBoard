@@ -566,7 +566,7 @@ async function fetchICS(url: string): Promise<string | null> {
     }
   }
 
-  diagLog(`FDB-027: [calendar] all sources failed for ${url}`);
+  diagLog("FDB-027: [calendar] all sources failed for a configured feed");
   return null;
 }
 

@@ -221,41 +221,41 @@ export default defineConfig(({ command }) => ({
       },
       output: isLocalBuild
         ? {
-            // Single self-contained IIFE for file:// access.
-            // No ES module `import` statements at runtime = no CORS restrictions,
-            // so Chrome can load this directly from file:// without --allow-file-access-from-files.
-            format: "iife" as const,
-            inlineDynamicImports: true,
-            entryFileNames: "assets/[name]-[hash].js",
-            chunkFileNames: "assets/[name]-[hash].js",
-            assetFileNames: "assets/[name]-[hash].[ext]",
-          }
+          // Single self-contained IIFE for file:// access.
+          // No ES module `import` statements at runtime = no CORS restrictions,
+          // so Chrome can load this directly from file:// without --allow-file-access-from-files.
+          format: "iife" as const,
+          inlineDynamicImports: true,
+          entryFileNames: "assets/[name]-[hash].js",
+          chunkFileNames: "assets/[name]-[hash].js",
+          assetFileNames: "assets/[name]-[hash].[ext]",
+        }
         : {
-            // GitHub Pages build: ES modules with code splitting for optimal caching.
-            entryFileNames: "assets/[name]-[hash].js",
-            chunkFileNames: "assets/[name]-[hash].js",
-            assetFileNames: "assets/[name]-[hash].[ext]",
-            manualChunks: (id: string) => {
-              if (
-                id.includes("/cards/weather/") ||
-                id.includes("/cards/motivation/") ||
-                id.includes("/cards/news/") ||
-                id.includes("/cards/stocks/") ||
-                id.includes("/cards/currency/") ||
-                id.includes("/cards/alerts/") ||
-                id.includes("/cards/hebrew-cal/") ||
-                id.includes("/cards/calendar/")
-              ) {
-                return "cards";
-              }
-              if (id.includes("/cards/tasks/") || id.includes("/cards/system-info/")) {
-                return "cards-v7";
-              }
-              if (id.includes("/core/card-registry") || id.includes("/types/card")) {
-                return "card-infra";
-              }
-            },
+          // GitHub Pages build: ES modules with code splitting for optimal caching.
+          entryFileNames: "assets/[name]-[hash].js",
+          chunkFileNames: "assets/[name]-[hash].js",
+          assetFileNames: "assets/[name]-[hash].[ext]",
+          manualChunks: (id: string) => {
+            if (
+              id.includes("/cards/weather/") ||
+              id.includes("/cards/motivation/") ||
+              id.includes("/cards/news/") ||
+              id.includes("/cards/stocks/") ||
+              id.includes("/cards/currency/") ||
+              id.includes("/cards/alerts/") ||
+              id.includes("/cards/hebrew-cal/") ||
+              id.includes("/cards/calendar/")
+            ) {
+              return "cards";
+            }
+            if (id.includes("/cards/tasks/") || id.includes("/cards/system-info/")) {
+              return "cards-v7";
+            }
+            if (id.includes("/core/card-registry") || id.includes("/types/card")) {
+              return "card-infra";
+            }
           },
+        },
     },
   },
 
@@ -271,13 +271,13 @@ export default defineConfig(({ command }) => ({
   // helper snippets which rolldown replaces with {} correctly.
   ...(isLocalBuild
     ? {
-        define: {
-          "import.meta": "{}",
-          __APP_VERSION__: JSON.stringify(appVersion),
-          __BUILD_TIME__: JSON.stringify(buildTime),
-          __USE_PROXIES__: JSON.stringify(true),
-        },
-      }
+      define: {
+        "import.meta": "{}",
+        __APP_VERSION__: JSON.stringify(appVersion),
+        __BUILD_TIME__: JSON.stringify(buildTime),
+        __USE_PROXIES__: JSON.stringify(true),
+      },
+    }
     : {}),
 
   server: {

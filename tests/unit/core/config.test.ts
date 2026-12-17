@@ -1064,7 +1064,7 @@ describe("Config — migrateConfig v10→v11 (countdownCard2 defaults)", () => {
   });
 });
 
-describe("Config — migrateConfig v12→v13 (Doomsday countdown)", () => {
+describe("Config — migrateConfig v12→v13 (no shipped countdown)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 11, 1, 12, 0, 0));
@@ -1073,18 +1073,15 @@ describe("Config — migrateConfig v12→v13 (Doomsday countdown)", () => {
     vi.useRealTimers();
   });
 
-  it("points the primary countdown at Thursday 2026-12-17 19:00 before the event", () => {
+  it("keeps a v12 user's own countdown and injects none", () => {
     const result = migrateConfig({
       configVersion: 12,
       countdownCardDate: "2027-01-01",
       countdownCardTitle: "old",
-      countdownCardRecurrence: "annual",
     } as Parameters<typeof migrateConfig>[0]);
     expect(result.configVersion).toBe(CONFIG_VERSION);
-    expect(result.countdownCardDate).toBe("2026-12-17");
-    expect(result.countdownCardTime).toBe("19:00");
-    expect(result.countdownCardTitle).toContain("Doomsday");
-    expect(result.countdownCardRecurrence).toBe("");
+    expect(result.countdownCardDate).toBe("2027-01-01");
+    expect(result.countdownCardTitle).toBe("old");
   });
 
   it("does not touch a custom countdown at v13", () => {
@@ -1133,12 +1130,13 @@ describe("Config — migrateConfig v13→v14 (retire elapsed Doomsday countdown)
     expect(migrateConfig({ ...doomsday }).countdownCardDate).toBe("");
   });
 
-  it("never overwrites a user-edited countdown after the event", () => {
+  it("never overwrites a differently dated or recurring countdown after the event", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2027, 5, 1, 9, 0, 0));
-    const edited = migrateConfig({ ...doomsday, countdownCardTitle: "יום הולדת" });
-    expect(edited.countdownCardTitle).toBe("יום הולדת");
-    expect(edited.countdownCardDate).toBe("2026-12-17");
+    const other = migrateConfig({ ...doomsday, countdownCardDate: "2027-03-01" });
+    expect(other.countdownCardDate).toBe("2027-03-01");
+    const otherTime = migrateConfig({ ...doomsday, countdownCardTime: "20:00" });
+    expect(otherTime.countdownCardDate).toBe("2026-12-17");
     const recurring = migrateConfig({ ...doomsday, countdownCardRecurrence: "annual" });
     expect(recurring.countdownCardDate).toBe("2026-12-17");
   });
