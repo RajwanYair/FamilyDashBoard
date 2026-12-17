@@ -217,6 +217,93 @@ describe("Idle — shouldWakeRefresh", () => {
   });
 });
 
+describe("Idle — onWakeRefresh", () => {
+  const MIN = 60_000;
+
+  function setHidden(hidden: boolean): void {
+    Object.defineProperty(document, "hidden", {
+      value: hidden,
+      writable: true,
+      configurable: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-17T10:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(document, "hidden", {
+      value: false,
+      writable: true,
+      configurable: true,
+    });
+  });
+
+  it("fires once when the page returns after a long sleep", async () => {
+    const { onWakeRefresh, initVisibility } = await freshIdle();
+    initVisibility();
+    const cb = vi.fn();
+    onWakeRefresh(cb);
+
+    setHidden(true);
+    vi.advanceTimersByTime(45 * MIN);
+    setHidden(false);
+
+    expect(cb).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not fire for a short absence", async () => {
+    const { onWakeRefresh, initVisibility } = await freshIdle();
+    initVisibility();
+    const cb = vi.fn();
+    onWakeRefresh(cb);
+
+    setHidden(true);
+    vi.advanceTimersByTime(5 * MIN);
+    setHidden(false);
+
+    expect(cb).not.toHaveBeenCalled();
+  });
+
+  it("does not fire again for repeated visible events after a wake", async () => {
+    const { onWakeRefresh, initVisibility } = await freshIdle();
+    initVisibility();
+    const cb = vi.fn();
+    onWakeRefresh(cb);
+
+    setHidden(true);
+    vi.advanceTimersByTime(60 * MIN);
+    setHidden(false);
+    setHidden(false);
+    setHidden(false);
+
+    expect(cb).toHaveBeenCalledTimes(1);
+  });
+
+  it("fires again only after the next long sleep and runs every callback", async () => {
+    const { onWakeRefresh, initVisibility } = await freshIdle();
+    initVisibility();
+    const a = vi.fn();
+    const b = vi.fn();
+    onWakeRefresh(a);
+    onWakeRefresh(b);
+
+    setHidden(true);
+    vi.advanceTimersByTime(40 * MIN);
+    setHidden(false);
+    setHidden(true);
+    vi.advanceTimersByTime(40 * MIN);
+    setHidden(false);
+
+    expect(a).toHaveBeenCalledTimes(2);
+    expect(b).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("Idle — initVisibility", () => {
   it("does not throw on multiple calls", async () => {
     const { initVisibility } = await freshIdle();
