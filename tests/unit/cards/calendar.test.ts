@@ -3348,7 +3348,7 @@ describe("Calendar — destroyCalendarCard", () => {
 
   it("cancels scheduled interval when one is active", () => {
     vi.useFakeTimers();
-    const id = window.setInterval(() => { }, 1_000);
+    const id = window.setInterval(() => {}, 1_000);
     // Force internal state by calling init first then destroy
     vi.spyOn(window, "clearInterval");
     destroyCalendarCard(); // clears if non-null (state is null here — no throw)

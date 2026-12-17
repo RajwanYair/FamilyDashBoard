@@ -23,8 +23,7 @@ if (!version) {
 }
 
 // Resolve TypeScript from the repository-local dependency graph.
-const require = createRequire(import.meta.url);
-const ts = require("typescript");
+const ts = createRequire(import.meta.url)("typescript");
 
 const swTs = readFileSync(resolve(ROOT, "sw.ts"), "utf-8");
 
