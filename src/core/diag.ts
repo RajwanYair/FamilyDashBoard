@@ -130,6 +130,21 @@ export interface DiagExport {
 declare const __APP_VERSION__: string;
 
 /**
+ * Reduce every http(s) URL in `text` to its origin. Feed URLs can carry secrets in the
+ * path or query (private calendar tokens), so support exports keep only the host.
+ */
+export function redactUrls(text: string): string {
+  return text.replace(/https?:\/\/[^\s"'<>)\],]+/gi, (match) => {
+    try {
+      const u = new URL(match);
+      return u.pathname === "/" && !u.search && !u.hash ? u.origin : `${u.origin}/…`;
+    } catch {
+      return "[url]";
+    }
+  });
+}
+
+/**
  * Build a structured `DiagExport` snapshot of the current diagnostic buffer.
  *
  * This is the canonical format for:
@@ -140,7 +155,10 @@ declare const __APP_VERSION__: string;
  * @param limit Maximum entries to include (default: all buffered entries)
  */
 export function buildDiagExport(limit?: number): DiagExport {
-  const entries = limit !== undefined ? buffer.slice(-limit) : buffer.slice();
+  const entries = (limit !== undefined ? buffer.slice(-limit) : buffer.slice()).map((e) => ({
+    ...e,
+    msg: redactUrls(e.msg),
+  }));
   const url = new URL(window.location.href);
   // Strip query params and fragment for privacy
   url.search = "";

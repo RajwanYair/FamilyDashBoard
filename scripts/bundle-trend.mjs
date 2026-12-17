@@ -44,9 +44,7 @@ function toKb(bytes) {
 // ── Collect sizes from dist/assets ─────────────────────────────────────────
 
 if (!existsSync(DIST_ASSETS)) {
-  console.error(
-    '[bundle-trend] dist/assets not found — run "npm exec --no -- vite build" first.',
-  );
+  console.error('[bundle-trend] dist/assets not found — run "npm exec --no -- vite build" first.');
   process.exit(1);
 }
 

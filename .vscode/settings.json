@@ -16,6 +16,7 @@
     // ── TypeScript ──
     "js/ts.tsdk.path": "${workspaceFolder}/node_modules/typescript/lib",
     "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+    "js/ts.tsserver.maxMemory": 8192,
     // ── ESLint ──
     "eslint.validate": ["javascript", "typescript"],
     "eslint.run": "onType",
@@ -101,17 +102,8 @@
     "chat.mcp.autoStart": true,
     "chat.tools.confirmationCarousel.enabled": true,
     "github.copilot.chat.agentDebugLog.fileLogging.enabled": true,
+    "chat.hooks.showWarnings": true,
     "jsts-chat-features.skills.enabled": true,
-    "chat.instructionFilesLocations": {
-        ".github/instructions": true,
-        ".github/copilot-instructions.md": true
-    },
-    "chat.promptFilesLocations": {
-        ".github/prompts": true
-    },
-    "chat.skillsFilesLocations": {
-        ".github/skills": true
-    },
     // ── Spell Check ──
     "cSpell.words": [
         "rajwan",
@@ -137,6 +129,12 @@
     "markdownlint.ignore": ["test-results/**", "dist/**", "coverage/**", "**/node_modules/**"],
     // ── Terminal Performance ──
     "terminal.integrated.gpuAcceleration": "on",
+    // Local profile: Intel Core Ultra 7 155H (22 logical CPUs, 32 GB RAM).
+    // These values apply to Node-based tasks and stdio tools launched here.
+    "terminal.integrated.env.windows": {
+        "NODE_OPTIONS": "--max-old-space-size=6144",
+        "UV_THREADPOOL_SIZE": "22"
+    },
     "terminal.integrated.smoothScrolling": false,
     "terminal.integrated.persistentSessionScrollback": 500,
     "terminal.integrated.scrollback": 5000,
@@ -278,5 +276,6 @@
     },
     "[markdown]": {
         "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
-    }
+    },
+    "xml.workspaceIndex.enabled": true
 }

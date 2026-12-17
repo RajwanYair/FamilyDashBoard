@@ -9,6 +9,10 @@
             "runtimeArgs": ["vite", "--host"],
             "cwd": "${workspaceFolder}",
             "skipFiles": ["<node_internals>/**"],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "resolveSourceMapLocations": ["${workspaceFolder}/src/**"],
             "presentation": {
                 "group": "dev",
@@ -23,6 +27,10 @@
             "runtimeArgs": ["vitest", "run", "--reporter=verbose"],
             "cwd": "${workspaceFolder}",
             "skipFiles": ["<node_internals>/**"],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "console": "integratedTerminal",
             "presentation": {
                 "group": "test",
@@ -37,6 +45,10 @@
             "runtimeArgs": ["vitest", "run", "${relativeFile}"],
             "cwd": "${workspaceFolder}",
             "skipFiles": ["<node_internals>/**"],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "console": "integratedTerminal",
             "presentation": {
                 "group": "test",
@@ -51,6 +63,10 @@
             "runtimeArgs": ["wrangler", "dev", "--local"],
             "cwd": "${workspaceFolder}/worker",
             "skipFiles": ["<node_internals>/**"],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "console": "integratedTerminal",
             "presentation": {
                 "group": "dev",
@@ -72,6 +88,10 @@
             "cwd": "${workspaceFolder}",
             "port": 9229,
             "skipFiles": ["<node_internals>/**"],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "console": "integratedTerminal",
             "presentation": {
                 "group": "test",
@@ -94,6 +114,10 @@
             "cwd": "${workspaceFolder}",
             "port": 9229,
             "skipFiles": ["<node_internals>/**"],
+            "env": {
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
+            },
             "console": "integratedTerminal",
             "presentation": {
                 "group": "test",
@@ -110,7 +134,9 @@
             "skipFiles": ["<node_internals>/**"],
             "console": "integratedTerminal",
             "env": {
-                "PWDEBUG": "1"
+                "PWDEBUG": "1",
+                "NODE_OPTIONS": "--max-old-space-size=6144",
+                "UV_THREADPOOL_SIZE": "22"
             },
             "presentation": {
                 "group": "test",

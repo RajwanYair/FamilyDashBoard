@@ -8,6 +8,7 @@
  */
 
 import { diagLog } from "../core/diag";
+import { loadConfig, saveConfig } from "../core/config";
 import { LS_THEME, THEMES, type ThemeName } from "../core/constants";
 import { today } from "../core/temporal";
 export type { ThemeName } from "../core/constants";
@@ -66,7 +67,12 @@ export function applyTheme(theme: string): void {
  */
 export function cycleTheme(): void {
   const current = THEMES.findIndex((t) => document.body.classList.contains(`theme-${t}`));
-  applyTheme(THEMES[(current + 1) % THEMES.length] ?? "black");
+  const next = THEMES[(current + 1) % THEMES.length] ?? "black";
+  applyTheme(next);
+  const config = loadConfig();
+  config.theme = next;
+  config.autoTheme = false;
+  saveConfig(config);
 }
 
 /**

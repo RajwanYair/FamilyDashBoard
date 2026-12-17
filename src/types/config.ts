@@ -345,7 +345,7 @@ export const DEFAULT_CONFIG: DashboardConfig = {
   countdownCard3StartDate: "",
   motivationInterval: 0,
   motivationAiHebrew: false,
-  configVersion: 12,
+  configVersion: 14,
 
   // Config v2 defaults
   newsMaxItems: 5,
@@ -390,7 +390,7 @@ export const DEFAULT_CONFIG: DashboardConfig = {
 };
 
 /** Current config schema version — bump when shape changes. */
-export const CONFIG_VERSION = 12;
+export const CONFIG_VERSION = 14;
 
 /** Type guard: checks if a string is a valid animation level. */
 export function isValidAnimLevel(v: unknown): v is DashboardConfig["animLevel"] {

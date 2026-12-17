@@ -16,11 +16,11 @@
         "valibot": "^1.5.0"
     },
     "devDependencies": {
-        "@cloudflare/workers-types": "^5.20261128.1",
+        "@cloudflare/workers-types": "^5.20261216.1",
         "typescript": "^6.0.3",
-        "wrangler": "^4.169.0"
+        "wrangler": "^4.175.0"
     },
     "overrides": {
-        "undici": "7.29.0"
+        "undici": "7.30.5"
     }
 }

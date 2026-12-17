@@ -19,7 +19,7 @@
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-34d399?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-60a5fa?style=flat-square)
 ![RTL](https://img.shields.io/badge/Layout-RTL%20Hebrew-fbbf24?style=flat-square)
-![Version](https://img.shields.io/badge/Version-15.7.0-a78bfa?style=flat-square)
+![Version](https://img.shields.io/badge/Version-15.8.0-a78bfa?style=flat-square)
 ![Tests](https://img.shields.io/badge/Vitest-7801_passing-34d399?style=flat-square)
 
 [![GitHub stars](https://img.shields.io/github/stars/RajwanYair/FamilyDashBoard?style=social)](https://github.com/RajwanYair/FamilyDashBoard/stargazers)
@@ -385,14 +385,14 @@ See [ROADMAP.md](docs/ROADMAP.md) for the full strategic plan and stream priorit
 
 ## 🔧 Troubleshooting
 
-| Symptom                                         | Likely cause                             | Fix                                                           |
-| ----------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------- |
-| Local tool is missing                         | Root dependencies are not installed     | `npm ci --ignore-scripts`                                     |
-| A card shows the red sync indicator             | Direct fetch + 3 proxies failed          | Press **D** to open diagnostics; reload to retry              |
-| Stale data after refresh                        | `cGet` hit a stale cache layer           | Press **D**, click "Clear cache", or wait for next interval   |
-| Build complains about per-card warn-cap (38 KB) | A card grew past the budget              | Refactor; warn-cap is informational, hard-cap is 80 KB        |
-| `npm run check` fails on `check:test-focus`     | `.only` or `.skip` left in a test        | Remove the focus/skip — both are forbidden in `main`          |
-| Service worker won't update                     | Old SW is still controlling the page     | DevTools → Application → Service Workers → "Update on reload" |
+| Symptom                                         | Likely cause                         | Fix                                                           |
+| ----------------------------------------------- | ------------------------------------ | ------------------------------------------------------------- |
+| Local tool is missing                           | Root dependencies are not installed  | `npm ci --ignore-scripts`                                     |
+| A card shows the red sync indicator             | Direct fetch + 3 proxies failed      | Press **D** to open diagnostics; reload to retry              |
+| Stale data after refresh                        | `cGet` hit a stale cache layer       | Press **D**, click "Clear cache", or wait for next interval   |
+| Build complains about per-card warn-cap (38 KB) | A card grew past the budget          | Refactor; warn-cap is informational, hard-cap is 80 KB        |
+| `npm run check` fails on `check:test-focus`     | `.only` or `.skip` left in a test    | Remove the focus/skip — both are forbidden in `main`          |
+| Service worker won't update                     | Old SW is still controlling the page | DevTools → Application → Service Workers → "Update on reload" |
 
 ---
 

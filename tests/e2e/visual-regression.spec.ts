@@ -92,6 +92,9 @@ async function goWithConfig(
         // Also align config.theme and disable autoTheme so checkAutoTheme() won't override
         config["theme"] = themeVal;
         config["autoTheme"] = false;
+        // Current schema + no primary countdown: a live timer would make snapshots flaky.
+        config["configVersion"] = 13;
+        config["countdownCardDate"] = "";
         localStorage.setItem(configKey, JSON.stringify(config));
       } catch {
         /* ignore */

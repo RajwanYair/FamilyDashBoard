@@ -34,17 +34,18 @@ Keep `.github/workflows/README.md` aligned with any workflow changes.
 
 ## Tool Install Model
 
-| Context             | How tools are provided                                                        |
-| ------------------- | ----------------------------------------------------------------------------- |
-| Local dev           | `npm ci --ignore-scripts` from this repository                         |
-| CI (GitHub Actions) | `.github/ci/install-tools.sh` — root and Worker `npm ci --ignore-scripts` |
+| Context             | How tools are provided                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| Local dev           | `npm ci --ignore-scripts` in this checkout; the parent `MyScripts/` install remains supported |
+| CI (GitHub Actions) | `.github/ci/install-tools.sh` plus the dedicated `worker/` lockfile                           |
 
-> To update tool versions: edit `package.json` and regenerate the committed `package-lock.json`.
+> To update local tool versions: edit this repository's `package.json` and lockfile. Keep the shared `MyScripts` installation aligned for its respective consumers.
 
 ## Shared Tooling Layout
 
-- Repository-local Node-based tools live in `node_modules/`
+- Repository-local Node-based tools live in `node_modules/`; CI-only tools remain installed by `.github/ci/install-tools.sh`; the shared `MyScripts/node_modules/` install remains available to sibling projects.
 - Shared reusable config for this project lives in `tooling/`
+
 - Repository-specific workflow logic stays in this workspace
 - Do not move project-only paths, aliases, includes, or coverage rules into shared tooling without proving they are reusable
 

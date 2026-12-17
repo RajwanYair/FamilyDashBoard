@@ -91,8 +91,8 @@ describe("Security workflow: dependency scopes ", () => {
   });
 
   it("documents the root and Worker audit scopes", () => {
-    expect(workflowReadme).toMatch(/audits both scopes/);
+    expect(workflowReadme).toMatch(/audits three scopes/);
     expect(workflowReadme).toMatch(/worker\/package-lock\.json/);
-    expect(workflowReadme).toMatch(/undici.*7\.29\.0/);
+    expect(workflowReadme).toMatch(/undici.*7\.30\.5/);
   });
 });

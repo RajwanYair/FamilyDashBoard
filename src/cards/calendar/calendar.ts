@@ -134,6 +134,8 @@ export function parseICS(text: string, icsIndex = 0): CalendarEvent[] {
     const dtRaw = get("DTSTART") ?? "";
     const summaryRaw = get("SUMMARY");
     if (!dtRaw || !summaryRaw) continue;
+    // A cancelled occurrence must not appear on the agenda or drive the next-event countdown.
+    if (get("STATUS")?.toUpperCase() === "CANCELLED") continue;
     const start = parseICSDate(dtRaw);
     if (!start) continue;
     const allDay = dtRaw.length === 8;
@@ -564,7 +566,7 @@ async function fetchICS(url: string): Promise<string | null> {
     }
   }
 
-  diagLog(`FDB-027: [calendar] all sources failed for ${url}`);
+  diagLog("FDB-027: [calendar] all sources failed for a configured feed");
   return null;
 }
 
@@ -608,7 +610,7 @@ async function loadCalendar(): Promise<void> {
       setSync("cal", "ok");
       syncBurst("cal");
       recordSuccess("cal");
-      markFresh("cal");
+      markFresh("calendar");
     } else {
       setSync("cal", "error");
       recordFailure("cal");

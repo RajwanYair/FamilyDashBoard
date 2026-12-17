@@ -13,6 +13,8 @@ This repository ships a committed `.vscode/mcp.json` for shared team servers and
 | `filesystem`          | `stdio`          | `@modelcontextprotocol/server-filesystem`          | Scoped read/write to workspace — coverage reports, configs, test output |
 | `gitkraken`           | `http`           | `mcp.gitkraken.com/mcp`                            | Git blame, log, diff, branch ops, PR workflow, cross-repo work          |
 | `playwright`          | `stdio`          | `@microsoft/mcp-server-playwright`                 | Browser automation, screenshot capture, visual regression in chat       |
+| `chrome-devtools`     | `stdio`          | `chrome-devtools-mcp`                              | Performance traces, network/console inspection, TV and phone emulation  |
+| `context7`            | `stdio`          | `@upstash/context7-mcp`                            | Current Vite, Vitest, Playwright, Hono and Valibot docs on demand       |
 | `cloudflare`          | `streamableHttp` | `mcp.cloudflare.com/sse`                           | Workers, Pages, D1, KV, R2 — deploy, manage, debug worker routes        |
 | `memory`              | `stdio`          | `@modelcontextprotocol/server-memory`              | Persistent knowledge graph — cross-session project context              |
 | `sequential-thinking` | `stdio`          | `@modelcontextprotocol/server-sequential-thinking` | Step-by-step reasoning for architecture decisions and complex analysis  |
@@ -153,6 +155,25 @@ This repository is developed primarily on Windows and PowerShell.
 
 - Do not assume local MCP sandboxing is available, because sandboxing is currently not available on Windows.
 - If a local server needs shell commands, ensure the configuration and documentation reflect PowerShell usage.
+
+## Local Hardware Profile
+
+The committed `.vscode/settings.json`, `.vscode/launch.json`, and
+`.vscode/mcp.json` pass the local resource profile to Node-based tools:
+
+- CPU: Vitest detects `availableParallelism()` and uses a benchmark-safe default
+  cap of 8 forks; `FDB_MAX_FORKS=22` enables a full-CPU profiling run.
+- GPU: VS Code terminal GPU acceleration is enabled. Electron and Chromium
+  retain their normal hardware-accelerated rendering path.
+- Memory: local Node processes receive a 6144 MB heap ceiling; TypeScript may
+  use up to 8192 MB.
+- NPU: Intel AI Boost is visible to Windows, but the current Node MCP servers
+  have no NPU backend to select.
+
+Remote MCP servers and GitHub Copilot Chat inference remain service-side. No
+workspace setting can move their model execution onto the local CPU, GPU, or
+NPU. Do not add undocumented runtime flags to claim NPU support; revisit this
+when the WebNN decision in ADR-063 changes.
 
 ## Operational Guidance
 

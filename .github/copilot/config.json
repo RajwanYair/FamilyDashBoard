@@ -44,10 +44,6 @@
             "id": "esbenp.prettier-vscode",
             "token_hint": "Format-on-save — no formatting fixups needed"
         },
-        "vitest": {
-            "id": "vitest.explorer",
-            "token_hint": "Use runTests or run_task over raw npx vitest"
-        },
         "playwright": {
             "id": "ms-playwright.playwright",
             "token_hint": "Use view_image on test-results/ for VR failure diagnosis"
@@ -96,10 +92,6 @@
             "id": "usernamehw.errorlens",
             "token_hint": "User already sees inline errors — get_errors confirms"
         },
-        "console-ninja": {
-            "id": "wallabyjs.console-ninja",
-            "token_hint": "User sees diagLog inline — no temp logging needed"
-        },
         "baseline-lens": {
             "id": "kwesinavilot.baseline-lens"
         },
@@ -110,17 +102,11 @@
         "bookmarks": {
             "id": "alefragnani.bookmarks"
         },
-        "mermaid-chart": {
-            "id": "mermaidchart.vscode-mermaid-chart"
-        },
-        "caniuse": {
-            "id": "akamud.vscode-caniuse"
+        "markdown-mermaid": {
+            "id": "bierner.markdown-mermaid"
         },
         "svg-preview": {
             "id": "jock.svg"
-        },
-        "browserslist": {
-            "id": "webben.browserslist"
         }
     },
     "tokenOptimization": {
@@ -133,7 +119,7 @@
             "search_subagent / runSubagent for multi-file exploration — avoids main-thread clutter",
             "tool_search once per MCP tool family — broad queries discover deferred tools",
             "Deferred tools stay unloaded until needed (MCP + VS Code deferred)",
-            "Error Lens / Coverage Gutters / Console Ninja / Version Lens show data inline — confirm, don't re-explain",
+            "Error Lens / Coverage Gutters / Version Lens show data inline — confirm, don't re-explain",
             "Hooks: PreToolUse guards duplicates + context; PostToolUse auto-reminds conventions",
             "vscode_listCodeUsages before refactoring — avoids missed references",
             "vscode_renameSymbol for semantics-aware renames across workspace",
@@ -149,6 +135,7 @@
     "skills": {
         "add-api": "Add new API data source with full production wiring",
         "debug-fetch": "Debug broken API calls and fetch failures",
+        "benchmark-regression": "Diagnose timing regressions without overwriting baselines accidentally",
         "release": "Create versioned release with full checklist",
         "update-tests": "Add or update test coverage",
         "workspace-optimize": "Audit workspace, clean generated files, enforce $TEMP"

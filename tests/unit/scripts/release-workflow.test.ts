@@ -13,9 +13,10 @@ interface ReleaseStep {
   };
 }
 
-const workflow = parse(
-  readFileSync(resolve(import.meta.dirname, "../../../.github/workflows/release.yml"), "utf8"),
-) as { jobs: { release: { steps: ReleaseStep[] } } };
+const workflowPath = resolve(import.meta.dirname, "../../../.github/workflows/release.yml");
+const workflow = parse(readFileSync(workflowPath, "utf8")) as {
+  jobs: { release: { permissions: Record<string, string>; steps: ReleaseStep[] } };
+};
 const steps = workflow.jobs.release.steps;
 const publishIndex = steps.findIndex((step) =>
   step.uses?.startsWith("softprops/action-gh-release@"),
@@ -44,8 +45,94 @@ describe("release workflow", () => {
       "dist.zip.bundle",
       "sw.js",
       "sw.js.bundle",
+      "dist/rebuilder-manifest.json",
+      "rebuilder-manifest.json.bundle",
       "dist/icon.svg",
       "sbom.json",
     ]);
+  });
+
+  it("validates the tag and same-SHA CI and Pages results before building", () => {
+    const tagCheck = steps.findIndex((step) => step.name === "Validate release tag version");
+    const hostedProof = steps.findIndex(
+      (step) => step.name === "Verify same-SHA CI and Pages deployment",
+    );
+    const build = steps.findIndex((step) => step.name === "Production build");
+
+    expect(workflow.jobs.release.permissions.actions).toBe("read");
+    expect(tagCheck).toBeGreaterThanOrEqual(0);
+    expect(hostedProof).toBeGreaterThan(tagCheck);
+    expect(build).toBeGreaterThan(hostedProof);
+    expect(steps[hostedProof]?.run).toContain("ci.yml");
+    expect(steps[hostedProof]?.run).toContain("deploy.yml");
+    expect(steps[hostedProof]?.run).toContain("GITHUB_SHA");
+  });
+
+  it("sets a commit-derived build timestamp for release and verification builds", () => {
+    const releaseTimestamp = steps.find(
+      (step) => step.name === "Set deterministic build timestamp",
+    );
+    const rebuildPath = resolve(
+      import.meta.dirname,
+      "../../../.github/workflows/rebuild-verify.yml",
+    );
+    const rebuild = parse(readFileSync(rebuildPath, "utf8")) as {
+      jobs: { verify: { steps: ReleaseStep[] } };
+    };
+    const rebuildTimestamp = rebuild.jobs.verify.steps.find(
+      (step) => step.name === "Set deterministic build timestamp",
+    );
+
+    expect(releaseTimestamp?.run).toContain("GITHUB_SHA");
+    expect(rebuildTimestamp?.run).toContain("git show -s --format=%ct HEAD");
+  });
+
+  it("generates and signs the manifest after packaging but before publication", () => {
+    const packageIndex = steps.findIndex((step) => step.name === "Package dist");
+    const manifestIndex = steps.findIndex((step) => step.name === "Generate rebuilder manifest");
+    const checksumIndex = steps.findIndex((step) => step.name === "Generate checksums");
+    const signingIndex = steps.findIndex((step) =>
+      step.run?.includes("rebuilder-manifest.json.bundle"),
+    );
+
+    expect(manifestIndex).toBeGreaterThan(packageIndex);
+    expect(checksumIndex).toBeGreaterThan(manifestIndex);
+    expect(signingIndex).toBeGreaterThan(checksumIndex);
+    expect(publishIndex).toBeGreaterThan(signingIndex);
+  });
+
+  it("uses the publisher's archive layout and verifies the published manifest", () => {
+    const rebuildPath = resolve(
+      import.meta.dirname,
+      "../../../.github/workflows/rebuild-verify.yml",
+    );
+    const rebuild = parse(readFileSync(rebuildPath, "utf8")) as {
+      jobs: { verify: { steps: ReleaseStep[] } };
+    };
+    const zipStep = rebuild.jobs.verify.steps.find((step) => step.name === "Create dist.zip");
+    const manifestDownload = rebuild.jobs.verify.steps.find(
+      (step) => step.name === "Download official release artefact",
+    );
+    const manifestVerify = rebuild.jobs.verify.steps.find(
+      (step) => step.name === "Verify published manifest inputs",
+    );
+
+    expect(zipStep?.run).toContain("bash scripts/package-dist.sh dist-rebuild.zip");
+    expect(manifestDownload?.run).toContain('select(.name == "rebuilder-manifest.json")');
+    expect(manifestDownload?.run).toContain("expected_manifest_hash");
+    expect(manifestVerify?.run).toContain("--verify rebuilder-manifest-release.json");
+  });
+
+  it("packages twice and compares the deterministic archive before publishing", () => {
+    const packageIndex = steps.findIndex((step) => step.name === "Package dist");
+    const reproducibilityIndex = steps.findIndex(
+      (step) => step.name === "Verify reproducible package",
+    );
+
+    expect(reproducibilityIndex).toBeGreaterThan(packageIndex);
+    expect(reproducibilityIndex).toBeLessThan(publishIndex);
+    expect(steps[packageIndex]?.run).toContain("scripts/package-dist.sh");
+    expect(steps[reproducibilityIndex]?.run).toContain("npm run build");
+    expect(steps[reproducibilityIndex]?.run).toContain("cmp dist.zip dist-rebuild.zip");
   });
 });

@@ -84,17 +84,19 @@ If a change adds a new required quality gate, add it to `ci.yml` rather than cre
 `release.yml` is triggered by version tags.
 
 - it re-runs the repository's canonical production gate (`npm run check`)
+- it rejects tags that do not match `package.json` and requires successful CI and Pages runs for the exact tagged SHA
 - it runs the CI-only supply-chain checks that are not part of `npm run check`
-- it packages `dist.zip`
+- it creates a normalized, sorted `dist.zip` and compares it against a second clean build before publishing
+- it publishes a signed rebuilder-manifest sidecar and verifies that the rebuild workflow uses the same archive layout
 - it attests and signs artifacts before publishing the release
-- it attaches `dist.zip`, checksums, both Cosign bundles, `sw.js`, `dist/icon.svg`, and the SBOM
+- it attaches `dist.zip`, checksums, Cosign bundles, `sw.js`, the rebuilder manifest, `dist/icon.svg`, and the SBOM
 - publication fails if any declared attachment is missing; regression coverage lives in `tests/unit/scripts/release-workflow.test.ts`
 - it uses generated release notes plus the repository release-note configuration in `.github/release.yml`
 
 ### Readiness Repairs (2026-09-08)
 
 - The root preview and CI jobs install the shared toolchain through `.github/ci/install-tools.sh`; Worker installation uses its committed lockfile via `npm ci --ignore-scripts`. Cloudflare Workers types 5.x satisfies the locked Wrangler peer requirement; no legacy peer bypass is used. Preview publication is skipped when the repository's Cloudflare Pages credentials are not configured; the build remains validated.
-- The Security workflow audits both scopes: the root toolchain manifest and the committed `worker/package-lock.json`. The Worker lockfile overrides Wrangler's vulnerable `undici` transitive pin to `7.29.0` until an available Wrangler release carries the patched Miniflare dependency; the override is explicit and remains covered by `npm audit`.
+- The Security workflow audits three scopes: root production dependencies at moderate or higher, the whole root tree (dev tooling included) at high or higher, and the committed `worker/package-lock.json` at moderate or higher. Dev tooling never ships to the browser, and some tools have unpatched moderate advisories (for example `license-checker`, `markdown-link-check` and Stryker transitives), so their moderate findings are reviewed in the roadmap rather than blocking. Refresh the lockfiles with fresh registry metadata (`npm install --prefer-online`; a local `prefer-offline` npm setting can return stale metadata), then require clean audits and typechecks. Do not use `npm audit fix --force` or hand-edit a lockfile. The Worker lockfile overrides Wrangler's transitive `undici` pin to `7.30.5`.
 - CI explicitly installs the YAML parser used by workflow regression tests and pins Prettier 3.8.3 to the verified shared formatter. Upgrade formatting locally and in CI together; a floating range produced inconsistent formatting failures with 3.9.6.
 - Scorecard is pinned to upstream v2.4.4, which uses GHCR instead of the GCR image that failed with a registry billing error.
 - Windows workspace tasks explicitly select `pwsh.exe`; PowerShell failure checks must not execute under `cmd`.
@@ -113,28 +115,28 @@ If a change adds a new required quality gate, add it to `ci.yml` rather than cre
 
 ## Permissions Matrix
 
-| Workflow                    | contents | pages | id-token | deployments | pull-requests | security-events | issues |
-| --------------------------- | -------- | ----- | -------- | ----------- | ------------- | --------------- | ------ |
-| `ci.yml`                    | read     | —     | —        | —           | read          | —               | —      |
-| `deploy.yml`                | read     | write | write    | —           | —             | —               | —      |
-| `release.yml`               | write    | —     | —        | write       | —             | —               | —      |
-| `deploy-worker.yml`         | read     | —     | —        | —           | —             | —               | —      |
-| `auto-label.yml`            | read     | —     | —        | —           | write         | —               | —      |
-| `dependabot-auto-merge.yml` | write    | —     | —        | —           | write         | —               | —      |
-| `codeql.yml`                | read     | —     | —        | —           | —             | write           | —      |
-| `scorecard.yml`             | read-all | —     | write    | —           | —             | write           | —      |
-| `stale.yml`                 | —        | —     | —        | —           | write         | —               | write  |
-| `supply-chain.yml`          | read     | —     | —        | —           | write         | —               | write  |
-| `perf-regression.yml`       | read     | —     | —        | —           | write         | —               | —      |
-| `trivy.yml`                 | read     | —     | —        | —           | —             | write           | —      |
-| `trufflehog.yml`            | read     | —     | —        | —           | —             | —               | —      |
-| `zap-baseline.yml`          | read     | —     | —        | —           | —             | —               | write  |
-| `sbom.yml`                  | read     | —     | —        | —           | —             | —               | —      |
-| `visual-baselines.yml`      | write    | —     | —        | —           | —             | —               | —      |
-| `branch-protection.yml`     | read     | —     | —        | —           | —             | —               | —      |
-| `security.yml`              | read     | —     | —        | —           | —             | —               | —      |
-| `release-drafter.yml`       | write    | —     | —        | —           | read          | —               | —      |
-| `sync-labels.yml`           | —        | —     | —        | —           | —             | —               | write  |
+| Workflow                    | contents | pages | id-token | deployments | pull-requests | security-events | issues | attestations | actions |
+| --------------------------- | -------- | ----- | -------- | ----------- | ------------- | --------------- | ------ | ------------ | ------- |
+| `ci.yml`                    | read     | —     | —        | —           | read          | —               | —      | —            | —       |
+| `deploy.yml`                | read     | write | write    | —           | —             | —               | —      | —            | —       |
+| `release.yml`               | write    | —     | write    | —           | —             | —               | —      | write        | read    |
+| `deploy-worker.yml`         | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `auto-label.yml`            | read     | —     | —        | —           | write         | —               | —      | —            | —       |
+| `dependabot-auto-merge.yml` | write    | —     | —        | —           | write         | —               | —      | —            | —       |
+| `codeql.yml`                | read     | —     | —        | —           | —             | write           | —      | —            | —       |
+| `scorecard.yml`             | read-all | —     | write    | —           | —             | write           | —      | —            | —       |
+| `stale.yml`                 | —        | —     | —        | —           | write         | —               | write  | —            | —       |
+| `supply-chain.yml`          | read     | —     | —        | —           | write         | —               | write  | —            | —       |
+| `perf-regression.yml`       | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `trivy.yml`                 | read     | —     | —        | —           | —             | write           | —      | —            | —       |
+| `trufflehog.yml`            | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `zap-baseline.yml`          | read     | —     | —        | —           | —             | —               | write  | —            | —       |
+| `sbom.yml`                  | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `visual-baselines.yml`      | write    | —     | —        | —           | —             | —               | —      | —            | —       |
+| `branch-protection.yml`     | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `security.yml`              | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `release-drafter.yml`       | write    | —     | —        | —           | read          | —               | —      | —            | read    |
+| `sync-labels.yml`           | —        | —     | —        | —           | write         | —               | write  | —            | —       |
 
 > Principle: **least privilege**. Only grant the minimum permissions required for the workflow to function.
 > The `id-token: write` on `deploy.yml` is required for OIDC authentication with GitHub Pages.

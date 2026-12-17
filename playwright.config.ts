@@ -44,6 +44,15 @@ export default defineConfig({
 
   use: {
     baseURL: "http://localhost:3000",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: "http://localhost:3000",
+          localStorage: [{ name: "dash_tour_seen", value: "1" }],
+        },
+      ],
+    },
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     // 1920×1080 — TV resolution target (overridden per project as needed)

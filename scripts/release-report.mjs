@@ -80,7 +80,7 @@ let bundleInfo = "";
 if (existsSync(trendPath)) {
   try {
     const trend = JSON.parse(readFileSync(trendPath, "utf-8"));
-    const last = trend.filter((r) => r.version === version).at(-1);
+    const last = trend.findLast((r) => r.version === version);
     if (last) {
       bundleInfo = `\n**Bundle (gzipped):** JS ${last.jsKb} KB · CSS ${last.cssKb} KB`;
     }
@@ -108,7 +108,7 @@ const gates = [
   { label: "SW version check", result: gate("node scripts/check-sw-version.mjs") },
 ];
 
-const allPassed = gates.every((g) => g.result.passed !== false);
+const allPassed = RUN_GATES && gates.every((g) => g.result.passed === true);
 
 // ── Print report ───────────────────────────────────────────────────────────
 
@@ -127,7 +127,12 @@ for (const g of gates) {
 }
 console.log();
 
-if (!allPassed) {
+if (!RUN_GATES) {
+  console.log(
+    "> ⏭ **Quality gates were skipped.** This report does not determine release readiness.",
+  );
+  console.log();
+} else if (!allPassed) {
   console.log(
     "> ⚠️ **One or more quality gates failed.** Do not tag a release until all gates pass.",
   );
@@ -149,4 +154,4 @@ console.log("---");
 console.log();
 console.log(changelogSection.trim());
 
-process.exit(allPassed ? 0 : 1);
+process.exit(allPassed || !RUN_GATES ? 0 : 1);

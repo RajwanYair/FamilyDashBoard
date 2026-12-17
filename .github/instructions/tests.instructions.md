@@ -124,11 +124,11 @@ When using `fast-check` for property tests:
 - NewsRssSchema: valid RSS requires `<channel>` + `<item>`; valid Atom requires `<feed>` + `<entry>`
 - Worker typecheck (separate from main tscheck): `npx tsc --project worker/tsconfig.json --noEmit`
 
-## Extension Integration
+## VS Code Test Workflow
 
-- **Vitest Explorer** (`vitest.explorer`): run individual tests via click; use `run_task` for workspace Vitest commands rather than raw `npx vitest`.
-- **Coverage Gutters** (`ryanluker.vscode-coverage-gutters`): displays coverage inline from `lcov.info` — run `npx vitest run --coverage` first, then toggle "Watch" in status bar to see uncovered lines.
-- **Error Lens** (`usernamehw.errorlens`): shows test assertion errors inline when Vitest is running in watch mode.
-- **Playwright** (`ms-playwright.playwright`): E2E test runner; use `run_task '🎭 Playwright: E2E Tests'` — MCP playwright for in-chat browser automation.
-- **Console Ninja** (`wallabyjs.console-ninja`): shows `diagLog()` output inline in test files during debugging sessions.
-- **TODO Tree** (`gruntfuggly.todo-tree`): tracks `TODO`, `FIXME`, `HACK` comments in tests — use for pre-release cleanup audits.
+The Vitest and built-in Node test explorers are intentionally disabled in `.vscode/settings.json`. Use the repository's named VS Code tasks or npm scripts so the configured pool, worker count, and reporter are explicit. Use the Playwright extension for E2E discovery when useful; CLI tasks remain the reproducible validation path.
+
+- Coverage Gutters (`ryanluker.vscode-coverage-gutters`) can display `lcov.info` after `npm run test:coverage`.
+- Error Lens (`usernamehw.errorlens`) surfaces editor diagnostics inline; it does not replace test output.
+- Playwright (`ms-playwright.playwright`) supports E2E discovery; use `npm run test:e2e` for the canonical CLI run.
+- TODO Tree (`Gruntfuggly.todo-tree`) tracks `TODO`, `FIXME`, and `HACK` comments during cleanup.

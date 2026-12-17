@@ -43,7 +43,11 @@ for binary in \
     echo "Missing local CLI: $binary" >&2
     exit 1
   fi
-  "./node_modules/.bin/$binary" --version >/dev/null
+  if [[ "$binary" == "license-checker" ]]; then
+    "./node_modules/.bin/$binary" --help >/dev/null
+  else
+    "./node_modules/.bin/$binary" --version >/dev/null
+  fi
 done
 
 echo "✅ CI toolchain installed"

@@ -122,6 +122,8 @@ Use the `renderMermaidDiagram` or `mermaid-diagram-validator` tool to generate/v
 
 ## 7 · Git & Release
 
+Before tagging, confirm that the candidate commit has successful CI and Pages runs on the exact same SHA. The release workflow enforces this, validates the tag against `package.json`, and compares two normalized production archives before publication. After publication, review the rebuilder manifest, checksum, SBOM, provenance attestation, and Cosign bundles.
+
 ```powershell
 # Ensure main is clean
 git status
@@ -137,7 +139,7 @@ git push origin main --tags
 ```
 
 - Tag format: `vMAJOR.MINOR.PATCH` — `release.yml` auto-creates GitHub Release on push
-- Attach `dist.zip`, `sw.js`, `dist/icon.svg` — handled by `release.yml` automatically
+- Attach `dist.zip`, `sw.js`, `dist/icon.svg`, the rebuilder manifest, SBOM, checksums, and Cosign bundles — handled by `release.yml` automatically
 - After tag push: verify both `release.yml` and the Pages deploy triggered from successful `ci.yml` are green
 
 ---
@@ -160,4 +162,5 @@ One commit per session minimum. Use `feat:`, `fix:`, `chore:` prefixes.
 
 - **Authentication (Google / Facebook / Apple)** — this is a static client-only PWA with no server. Auth is permanently out of scope. Do not add it.
 - External CDN dependencies — permanently forbidden (Rule 1).
+- Runtime dependencies in `FamilyDashBoard/package.json` remain separate from local development tools. Development tools are pinned locally for standalone reproducibility; the parent `MyScripts` manifest remains a supported shared-tooling alternative.
 - Root `devDependencies` in `FamilyDashBoard/package.json` must match the committed `package-lock.json`.

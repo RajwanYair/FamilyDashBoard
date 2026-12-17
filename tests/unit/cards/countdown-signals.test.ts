@@ -43,6 +43,7 @@ describe("Countdown × X12 ", () => {
     localStorage.setItem(
       "dash_v2_config",
       JSON.stringify({
+        configVersion: 13,
         countdownCardDate: "2030-01-01",
         countdownCardTime: "18:00",
         countdownCardTitle: "Wedding",
@@ -94,6 +95,7 @@ describe("Countdown × X15 semantic producer ", () => {
     localStorage.setItem(
       "dash_v2_config",
       JSON.stringify({
+        configVersion: 13,
         countdownCardDate: "2030-01-01",
         countdownCardTime: "18:00",
         countdownCardTitle: "Wedding",

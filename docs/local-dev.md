@@ -2,7 +2,7 @@
 
 ![Local Development](../.github/assets/local-dev.svg)
 
-> FamilyDashBoard v14.13.1 · TypeScript · Vite 8 · Hebrew RTL
+> FamilyDashBoard v15.7.0 · TypeScript 6 · Vite 8 · Hebrew RTL
 
 Three verified workflows for running and testing the dashboard locally.
 
@@ -10,16 +10,47 @@ Three verified workflows for running and testing the dashboard locally.
 
 ## 📦 Prerequisites
 
-All development tools are installed in this repository and pinned by
-`package-lock.json`:
+The repository has a local development-tool install. Use the parent `MyScripts/` install when working in the shared workspace or when another sibling project needs the same tools:
 
 ```powershell
-# Run once after cloning, from FamilyDashBoard/
+# Run from FamilyDashBoard for standalone setup
+cd "C:\GitHub\FamilyDashBoard"
 npm ci --ignore-scripts
 ```
 
-> Keep the root `package-lock.json` committed. Worker dependencies are
-> installed separately with `npm ci --ignore-scripts` from `worker/`.
+The shared installation remains available from the parent directory:
+
+```powershell
+cd "C:\Users\ryair\OneDrive - Intel Corporation\Documents\MyScripts"
+npm install
+```
+
+The two installs use the same pinned tool versions. Do not copy `node_modules` between them. Keep the root `package-lock.json` committed. Worker dependencies are installed separately with `npm ci --ignore-scripts` from `worker/`.
+
+### Local Hardware Profile
+
+VS Code workspace settings are tuned for the development workstation's Intel
+Core Ultra 7 155H (22 logical CPUs, 32 GB RAM, Intel Arc Graphics, and Intel
+AI Boost). Integrated terminals, debug launches, and local stdio MCP servers
+receive a 6144 MB Node heap ceiling and a 22-thread libuv pool. Terminal GPU
+acceleration is enabled, and the TypeScript language server may use up to 8192
+MB.
+
+Vitest detects Node's `availableParallelism()` but keeps the repository's
+benchmark-safe default cap of 8 forks. Use the full local CPU for a profiling
+run with:
+
+```powershell
+$env:FDB_MAX_FORKS = "22"
+npm test
+```
+
+GitHub Copilot Chat model inference and the GitHub, GitKraken, and Cloudflare
+MCP endpoints execute remotely; VS Code cannot redirect those models to the
+local GPU or NPU. The machine exposes Intel AI Boost, but this project has no
+local NPU-capable runtime enabled. WebNN remains tracked under
+[ADR-063](adr/ADR-063-webnn-tracking.md) and must not be enabled as an
+experimental test flag.
 
 ---
 
@@ -119,6 +150,11 @@ not completion evidence: a later failure, signal termination, missing report, or
 timeout fails the gate. Diagnose surviving timers or requests instead of treating
 an unfinished run as a pass. Benchmark timing budgets remain enforced separately.
 
+Run one full-suite, build, or benchmark process at a time. Overlapping runs compete
+for CPU and the `dist/` directory, which inflates per-file timings and produced 10-15
+false budget violations in one session. When a single run flags files, the checker
+re-runs only those files alone and fails only if they still exceed the same budget.
+
 The VS Code task `S01: Benchmark Gate Regression` runs the Node script-test
 TypeScript project, lint, formatting, and script regression suites. It uses one
 Vitest thread for this focused check; it does not replace the full repository gate.
@@ -183,7 +219,7 @@ sequence:
 
 | Problem                       | Fix                                                                                                                                                                                                      |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm exec` cannot find a tool | Run `npm ci --ignore-scripts` from the repository root                                                                                                                                                    |
+| `npm exec` cannot find a tool | Run `npm ci --ignore-scripts` from the repository root                                                                                                                                                   |
 | Cards show "Loading…" forever | Cloudflare Worker may be down — check <https://github.com/RajwanYair/FamilyDashBoard/actions>                                                                                                            |
 | Blank screen on `file://`     | Use `npm run build:local`, not `npm run build`                                                                                                                                                           |
 | SW not updating               | DevTools → Application → Service Workers → "Update on reload"                                                                                                                                            |

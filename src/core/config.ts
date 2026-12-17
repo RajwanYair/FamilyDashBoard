@@ -23,7 +23,7 @@ import {
 } from "../types/config";
 import { diagLog } from "./diag";
 import { state } from "./state";
-import { nowISO } from "./temporal";
+import { nowISO, nowMs, parsePlainDateTime } from "./temporal";
 import { LS_CONFIG, LS_NETWORK_MODE } from "./constants";
 
 /**
@@ -218,6 +218,23 @@ export function migrateConfig(raw: Partial<DashboardConfig>): Partial<DashboardC
     if (typeof cfg.weatherUsTravelMode !== "boolean") cfg.weatherUsTravelMode = false;
     cfg.configVersion = 12;
     diagLog("[config] migrated v11 → v12: weatherUsTravelMode defaulted to false");
+  }
+
+  // v13 → v14: no shipped primary countdown; clear the Doomsday date (2026-12-17 19:00) once elapsed.
+  if (version < 14) {
+    const elapsed = nowMs() >= parsePlainDateTime("2026-12-17T19:00:00").getTime();
+    if (
+      elapsed &&
+      cfg.countdownCardDate === "2026-12-17" &&
+      cfg.countdownCardTime === "19:00" &&
+      !cfg.countdownCardRecurrence
+    ) {
+      cfg.countdownCardTitle = "";
+      cfg.countdownCardDate = "";
+      cfg.countdownCardStartDate = "";
+    }
+    cfg.configVersion = 14;
+    diagLog("[config] migrated v13 → v14");
   }
 
   return cfg;

@@ -45,9 +45,7 @@ function totalSize(dir) {
 }
 
 // Check if the optional polyfill is installed in the repository-local toolchain.
-const candidates = [
-  join(root, "node_modules", "@js-temporal", "polyfill"),
-];
+const candidates = [join(root, "node_modules", "@js-temporal", "polyfill")];
 
 const polyDir = candidates.find((c) => existsSync(c));
 

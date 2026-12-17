@@ -12,8 +12,14 @@
  */
 import { availableParallelism } from "node:os";
 
-// Use all available logical CPUs, capped at 8 to avoid excessive fork overhead.
-const cpuCount = Math.min(availableParallelism(), 8);
+// Keep the benchmark-safe default used by CI and opt into the full local CPU
+// explicitly for profiling: FDB_MAX_FORKS=22 on this workstation.
+const detectedCpuCount = availableParallelism();
+const requestedForks = Number.parseInt(process.env["FDB_MAX_FORKS"] ?? "", 10);
+const cpuCount =
+  Number.isInteger(requestedForks) && requestedForks > 0
+    ? Math.min(detectedCpuCount, requestedForks)
+    : Math.min(detectedCpuCount, 8);
 
 /** Spread into top-level defineConfig (NOT into test:). */
 export const sharedVitestPoolConfig = {
@@ -26,7 +32,7 @@ export const sharedVitestPoolConfig = {
   poolOptions: {
     forks: {
       maxForks: cpuCount,
-      minForks: Math.max(2, Math.floor(cpuCount / 2)),
+      minForks: Math.min(cpuCount, Math.max(2, Math.floor(cpuCount / 2))),
       // isolate: true is the Vitest default — each test file gets its own
       // module registry within the fork. This prevents module-level singletons
       // (setInterval handles, PerformanceObserver instances) from leaking

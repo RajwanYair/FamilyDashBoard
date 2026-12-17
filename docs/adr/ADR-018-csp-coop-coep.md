@@ -45,7 +45,6 @@ header). This is a documented limitation of the GitHub Pages deployment target.
     media-src   'none';
     base-uri    'self';
     form-action 'none';
-    upgrade-insecure-requests;
   "
 />
 ```

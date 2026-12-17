@@ -5,6 +5,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 
 ---
 
+## [15.8.0] — 2026-12-17
+
+> **8,019 tests / 342 suites / 0 failures** — release hardening, storage and privacy fixes, dependency advisories patched
+
+- 🐛 **fix(calendar)**: cancelled (`STATUS:CANCELLED`) events no longer appear on the agenda or drive the next-event countdown
+- 🐛 **fix(core)**: cache writes no longer throw when `localStorage` is inaccessible; stale reads return `null` for entries without data
+- 🐛 **fix(sw)**: the service worker is registered through a same-origin `TrustedScriptURL`, because `require-trusted-types-for 'script'` blocked the plain-string registration in current Chromium
+- 🔧 **ci(lighthouse)**: Lighthouse runs hermetically (Worker and third-party hosts blocked) so the CI origin no longer logs ~370 CORS console errors; LCP, TBT and CLS are warnings, accessibility, best-practices and SEO remain errors
+- 🔒 **fix(core)**: diagnostics exports reduce URLs to their origin and the calendar failure log no longer names the private feed URL
+- ✨ **feat(config)**: config v14 ships no primary countdown and clears the elapsed Doomsday slot (2026-12-17 19:00)
+- ✨ **feat(core)**: freshness and provider-health tracking with per-provider TTLs and distinct observed/retrieved/rendered times
+- ♿ **fix(a11y)**: weather and dashboard accessibility roles and semantics repaired (axe `aria-prohibited-attr`, `aria-required-children`)
+- 🔧 **fix(release)**: release workflow checks the tag against `package.json`, requires exact-SHA CI and Pages runs, builds with a commit-derived `SOURCE_DATE_EPOCH`, compares two normalized archives, and signs `dist.zip`, `sw.js` and the manifest
+- 🔧 **fix(tests)**: benchmark gate requires a real Vitest exit and re-runs flagged files alone before failing; video-news tests no longer touch the network
+- 🔧 **ci**: Worker dependency audit scope, branch-protection alignment, LHCI thresholds, SHA-pinned actions
+- ⬆️ **deps**: Worker `hono` ^4.13.23, `valibot` ^1.5.0, `@cloudflare/workers-types` ^5.20261216.1, `undici` override 7.30.5
+- 🔒 **fix(deps)**: root lockfile 108 → 20 advisories (0 critical/high, 0 in production) and Worker audit clean; `vite` 8.4.4, `vitest` 4.1.12, `happy-dom` 21.0.4, `eslint` 10.17.0, `typescript-eslint` 8.76.0, `markdownlint-cli2` 0.24.2, `wrangler` ^4.175.0 (local npm `prefer-offline` had served stale metadata)
+- 🔧 **ci(security)**: Security workflow audits production dependencies at moderate, the full tree at high, and the Worker at moderate; scripts typecheck added to the local gate
+
+---
+
 ## [15.7.0] — 2026-06-02
 
 > **DX pipeline hardening · ROADMAP v13.0 · version bump**

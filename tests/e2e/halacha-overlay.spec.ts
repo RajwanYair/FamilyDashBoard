@@ -46,7 +46,7 @@ test.describe("Halacha overlay", () => {
     await page.waitForFunction(
       (sel) => {
         const t = document.querySelector(sel) as HTMLElement | null;
-        return !!t && t.childElementCount > 0;
+        return !!t && t.querySelector(".ticker-item") !== null;
       },
       SEL.halachaTicker,
       { timeout: 8_000 },

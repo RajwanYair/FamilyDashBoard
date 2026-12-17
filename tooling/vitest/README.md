@@ -34,12 +34,17 @@ export default defineConfig({
 });
 ```
 
-| Option                       | Value                  | Rationale                                                                                         |
-| ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------- |
-| `pool`                       | `"forks"`              | Avoids happy-dom global-state contamination between suites                                        |
-| `poolOptions.forks.maxForks` | `min(cpuCount, 8)`     | Caps parallelism to avoid excessive fork overhead                                                 |
-| `poolOptions.forks.minForks` | `max(2, cpuCount / 2)` | Always uses at least 2 forks for small machines                                                   |
-| `poolOptions.forks.isolate`  | `false`                | Re-uses module registry within a fork; per-suite isolation is handled by `beforeEach`/`afterEach` |
+| Option                       | Value                                 | Rationale                                                                                         |
+| ---------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `pool`                       | `"forks"`                             | Avoids happy-dom global-state contamination between suites                                        |
+| `poolOptions.forks.maxForks` | `min(availableParallelism(), 8)`      | Benchmark-safe default; set `FDB_MAX_FORKS` to use a different ceiling                            |
+| `poolOptions.forks.minForks` | `min(maxForks, max(2, maxForks / 2))` | Keeps enough warm forks without exceeding the configured ceiling                                  |
+| `poolOptions.forks.isolate`  | `false`                               | Re-uses module registry within a fork; per-suite isolation is handled by `beforeEach`/`afterEach` |
+
+`availableParallelism()` is the Node runtime's effective CPU count. The default
+cap of 8 preserves the repository's timing baseline; use
+`$env:FDB_MAX_FORKS = "22"` in PowerShell for a full-CPU profiling run, or a
+lower value in a constrained environment.
 
 ### `sharedVitestTestConfig`
 

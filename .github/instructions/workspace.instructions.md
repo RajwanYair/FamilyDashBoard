@@ -1,78 +1,46 @@
 ---
-applyTo: "**"
-description: "Project context and file map for FamilyDashBoard."
+applyTo: "src/**,worker/**,tests/**,sw.ts,sw.js,vite.config.ts"
+description: "Use when: locating files, cache/fetch/SW architecture, keyboard shortcuts, or supported browsers in FamilyDashBoard."
 ---
 
-# FamilyDashBoard — v15.7.0
+# FamilyDashBoard — v15.8.0
 
-TypeScript modular TV dashboard · Vite 8 + TS 6.0.3 + Vitest 4.1.6 · Hebrew RTL · Zero external CDN dependencies · 1920×1080+ always-on display · 7 themes · 3 screen modes · 12 cards
+TypeScript modular TV dashboard · Vite 8 + TS 6.0.3 + Vitest 4.1.6 · Hebrew RTL · no runtime dependencies · 1920×1080+ always-on display · 7 themes · 3 screen modes · 12 cards
 
-> **Local deps**: Root tools resolve from this repository's `node_modules/`. Run `npm ci` here; Worker dependencies remain in `worker/`. Root and Worker lockfiles are committed. CI uses `.github/ci/install-tools.sh`. Shared tooling configs are vendored into `tooling/` (tsconfig/, eslint/, vitest/).
-> **Validation**: `npm run check` is the canonical full gate. Use focused commands only when narrowing a local slice.
-> **Coverage thresholds**: see `vitest.config.ts`
-
-## Shell / Terminal
-
-> **OS: Windows · Shell: PowerShell** — See `copilot-instructions.md` Rule 31 for full translation table. Never use Unix commands.
+> **Tooling**: root tools resolve from this repo's manifest and lockfile (`npm ci --ignore-scripts`). Worker deps live in `worker/`, CI uses `.github/ci/install-tools.sh`, shared configs are vendored in `tooling/`.
+> **Validation**: `npm run check` is the canonical gate. Windows + PowerShell only (rule 31).
 
 ## Files
 
 ```text
-src/                        # TypeScript v7 modular source (Vite build)
+src/                        # TypeScript modular source (Vite build)
 src/public/                 # Vite static dir — icon.svg, manifest.webmanifest (NOT src/assets/)
-tests/unit/                 # Vitest unit tests
-sw.js                       # ServiceWorker reference (compiled to dist/sw.js by build-sw.mjs)
+tests/unit/                 # Vitest unit tests · tests/e2e/ Playwright · tests/browser/ Vitest browser mode
+worker/                     # Cloudflare Worker (own package.json, openapi.yaml)
+sw.ts / sw.js               # ServiceWorker source / reference (compiled to dist/sw.js by build-sw.mjs)
 docs/ARCHITECTURE.md        # Runtime structure, cache layers, worker topology
-docs/ROADMAP.md             # Strategic plan, stream priorities, forward release plan
+docs/ROADMAP.md             # Strategic plan, stream priorities, work packages and evidence
 docs/adr/                   # Accepted architectural decisions
-.github/SUPPORT.md          # Support and operator guidance (GitHub community health file)
-.github/skills/             # add-api, release, debug-fetch, update-tests, workspace-optimize
-.github/agents/             # api-integrator, dashboard-designer, quality-reviewer
-.github/copilot/            # Copilot repo config + MCP/server guidance docs
-.github/assets/             # SVG docs graphics
+.github/AGENTS.md           # Index of prompts, skills, agents, hooks, MCP servers
 ```
 
-## Extension Integration (Token-Saving Shortcuts)
-
-Prefer `get_errors` over terminal for lint/tsc/CSS/spell/compat checks. Use `run_task` for Vitest/Playwright/build commands. Use MCP `gitkraken` for git history. See `AGENTS.md` for full extension map.
-
-Key extensions installed: ESLint, Stylelint, markdownlint, Spell Checker (EN+HE), Error Lens, Coverage Gutters, Console Ninja, Baseline Lens, Version Lens, TODO Tree, Bookmarks, Mermaid Chart, SVG Preview, Path IntelliSense, npm IntelliSense, caniuse, browserslist, SonarLint, axe-linter, Conventional Commits, YAML. Full config in `.github/copilot/config.json`.
-
-## Token Optimization Strategy
-
-- `get_errors` aggregates ESLint + Stylelint + markdownlint + spell-check
-- `run_task` over `run_in_terminal` for workspace tasks
-- `multi_replace_string_in_file` for batch edits
-- `runSubagent` for multi-file exploration
-- `tool_search` with broad queries (discovers MCP tool families)
-- `applyTo` globs ensure only relevant instruction files load
-- Error Lens / Coverage Gutters / Console Ninja / Version Lens / Baseline Lens reduce Copilot round-trips (user sees data inline)
-- `PreToolUse` hooks guard duplicate files, missing context, and terminal misuse
-- `PostToolUse` hooks auto-remind conventions after edits
-- Memory MCP persists knowledge graphs across sessions
-- Sequential-thinking MCP for complex multi-factor reasoning
-- TODO Tree tags (`ROADMAP:`, `DEBT:`, `PERF:`, `SECURITY:`) for inline progress tracking
-
-## Shared Tooling
-
-Common reusable tooling for this project lives in the repository's `tooling/` directory.
-
-- Put shared ESLint, TypeScript base, Stylelint, and Vitest base config there.
-- Keep repository-specific aliases, include patterns, setup files, coverage settings, and path assumptions here in the workspace.
-- When moving config upward, document the split so other repositories can reuse it safely.
-
-## Cards (12 total)
+## Cards (12)
 
 news · weather · stocks · currency · calendar · hebrew-cal · alerts · motivation · tasks · system-info · countdown · video-news
 
 ## Architecture
 
-| System   | Pattern                                                                                                                                                                                |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cache    | `cGet(key,TTL)` / `cSet(key,data)` / `cGetStale(key)` — in-memory Map + localStorage (`dash_v2_*`, 7-day eviction)                                                                     |
-| Fetch    | Direct → `allorigins` → `codetabs` → `corsproxy.io` · `fetchWithTimeout(url, 8000)` · `diagLog()`                                                                                      |
-| SW       | APP_SHELL pre-cache, API cache (7 origins), offline HTML fallback, `VERSION_ACTIVATED` broadcast                                                                                       |
-| Init     | `safeLoad()` wrappers → `Promise.allSettled` · per-pane `setInterval` · startup self-check                                                                                             |
-| Keyboard | `T` theme · `D` diagnostics · `A` alerts · `S` config · `N` dimmer · `+/-` font · `P` print · `B` bookmarks · `H/?` help · `Esc` close                                                 |
-| Browsers | Chrome 114+ · Edge 114+ · Firefox 128+ · Firefox ESR · Safari 17.4+ · Opera 100+ · Samsung 23+ · iOS 17.4+ · Android 114+ · ChromeAndroid 114+ · FirefoxAndroid 128+ · OperaMobile 80+ |
-| E2E      | Playwright: Chromium (all tests) · Firefox/WebKit/Edge/Mobile-Chrome/Mobile-Safari/Tablet-Safari/Tablet-Android/Mobile-Samsung/Mobile-Pixel7/Tablet-iPad-Mini (smoke + a11y)           |
+| System   | Pattern                                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Cache    | `cGet(key,TTL)` / `cSet(key,data)` / `cGetStale(key)` — in-memory Map + localStorage (`dash_v2_*`, 7-day eviction)                       |
+| Fetch    | Worker first (`fetchJSONWithWorker`) → direct → `allorigins` → `codetabs` → `corsproxy.io` · `fetchWithTimeout(url, 8000)` · `diagLog()` |
+| SW       | APP_SHELL pre-cache, API cache (7 origins), offline HTML fallback, `VERSION_ACTIVATED` broadcast                                         |
+| Init     | `safeLoad()` wrappers → `Promise.allSettled` · per-pane `setInterval` · startup self-check                                               |
+| Keyboard | `T` theme · `D` diagnostics · `A` alerts · `S` config · `N` dimmer · `+/-` font · `P` print · `B` bookmarks · `H/?` help · `Esc` close   |
+| E2E      | Playwright: Chromium (all tests) · other engines and device projects run smoke + a11y                                                    |
+
+## Shared Tooling
+
+Reusable ESLint, TypeScript base, Stylelint, Vitest base config lives in `tooling/`. Keep repository-specific aliases, include patterns, setup files and coverage settings in the workspace root.
+
+ESM configuration files use `import.meta.dirname`; do not use `__dirname` or `require`.

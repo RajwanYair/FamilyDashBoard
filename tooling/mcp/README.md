@@ -232,6 +232,6 @@ Projects with UI benefit from:
 1. Copy the shared servers block into `.vscode/mcp.json`
 2. Add project-specific servers only if the whole team needs them
 3. Create `.github/copilot/MCP_SERVERS.md` documenting server purposes
-4. Add `tool_search` rule to `copilot-instructions.md` (rule 44 pattern)
+4. Keep the deferred-tool guidance (`tool_search` before first use) in `.github/AGENTS.md`
 5. List MCP tool dependencies in agent `tools:` allowlists
 6. Never commit tokens or secrets in `mcp.json`

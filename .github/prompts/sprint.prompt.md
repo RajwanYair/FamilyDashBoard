@@ -1,5 +1,5 @@
 ---
-description: "Implement the next N roadmap sprints in priority order — commit each sprint, release at end of session."
+description: "Implement and verify the next N roadmap sprints in priority order. Do not commit or release unless explicitly requested."
 tools:
   [
     "read_file",
@@ -29,7 +29,7 @@ Implement the next **`${input:count|10}`** roadmap sprints in priority order.
 
 > Read `docs/ROADMAP.md` before starting. Check current test baseline with:
 > `npx vitest run 2>&1 | Select-Object -Last 5`
-> **Tip**: Use `memory { command: "view", path: "/memories/repo/project-knowledge.md" }` to recall per-sprint facts and previous sprint commit hashes before choosing the next item.
+> Use repository instructions, the current roadmap, and available repo memory as the sources of truth. Do not assume a project memory file exists.
 
 ## Sprint Execution Loop
 
@@ -76,16 +76,9 @@ npx eslint src tests --max-warnings 0
 npx tsc --noEmit
 ```
 
-Both must exit 0 before committing.
+Both must exit 0 before marking the sprint complete.
 
-### 5. Commit
-
-```powershell
-git add -A
-git commit -m "feat(sprint-NNN): <description>"
-```
-
-### 6. Next Sprint
+### 5. Next Sprint
 
 Update todo list: mark sprint completed, next sprint in-progress.
 
@@ -93,18 +86,7 @@ Update todo list: mark sprint completed, next sprint in-progress.
 
 ## End of Session
 
-After the final sprint, run the release checklist:
-
-```powershell
-# Full quality gate
-npx vitest run
-npx eslint src tests --max-warnings 0
-npx tsc --noEmit
-npm run build
-
-# Version bump and release
-# (see version-bump.prompt.md or release skill)
-```
+Summarize completed work and verification. Do not commit, tag, publish, or start a release workflow unless the user explicitly asks.
 
 ## Quick Reference
 
@@ -137,9 +119,3 @@ const data = isWorkerEnabled()
   ? await fetchJSONWithWorker<T>(url)
   : await fetchWithTimeout(url, 8000);
 ```
-
-## Commit Convention
-
-`feat(sprint-NNN): <domain> — <what was added>`
-`fix(sprint-NNN): <domain> — <what was fixed>`
-`chore: <summary>`

@@ -4,11 +4,7 @@
         "options": {
             "shell": {
                 "executable": "pwsh.exe",
-                "args": [
-                    "-NoLogo",
-                    "-NoProfile",
-                    "-Command"
-                ]
+                "args": ["-NoLogo", "-NoProfile", "-Command"]
             }
         }
     },
@@ -22,10 +18,7 @@
                 "reveal": "always",
                 "panel": "dedicated"
             },
-            "problemMatcher": [
-                "$tsc",
-                "$eslint-stylish"
-            ]
+            "problemMatcher": ["$tsc", "$eslint-stylish"]
         },
         {
             "label": "✅ Repository Quality Gate",
@@ -39,10 +32,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "problemMatcher": [
-                "$tsc",
-                "$eslint-stylish"
-            ]
+            "problemMatcher": ["$tsc", "$eslint-stylish"]
         },
         {
             "label": "🔬 Vitest: Run All Tests",
@@ -112,9 +102,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "problemMatcher": [
-                "$eslint-stylish"
-            ]
+            "problemMatcher": ["$eslint-stylish"]
         },
         {
             "label": "🔧 ESLint: Fix src + tests",
@@ -125,9 +113,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "problemMatcher": [
-                "$eslint-stylish"
-            ]
+            "problemMatcher": ["$eslint-stylish"]
         },
         {
             "label": "🏷️ TypeScript: Type Check",
@@ -138,9 +124,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "problemMatcher": [
-                "$tsc"
-            ]
+            "problemMatcher": ["$tsc"]
         },
         {
             "label": "🏗️ Build: GitHub Pages",
@@ -151,9 +135,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "problemMatcher": [
-                "$tsc"
-            ]
+            "problemMatcher": ["$tsc"]
         },
         {
             "label": "🏗️ Build: Local file://",
@@ -164,9 +146,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "problemMatcher": [
-                "$tsc"
-            ]
+            "problemMatcher": ["$tsc"]
         },
         {
             "label": "📝 Markdownlint: Docs",
@@ -213,9 +193,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "problemMatcher": [
-                "$tsc"
-            ]
+            "problemMatcher": ["$tsc"]
         },
         {
             "label": "🚀 Dev Server",
@@ -331,10 +309,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "problemMatcher": [
-                "$tsc",
-                "$eslint-stylish"
-            ],
+            "problemMatcher": ["$tsc", "$eslint-stylish"],
             "detail": "Full production gate: typecheck + lint + test + e2e + bundle size"
         },
         {
@@ -450,9 +425,7 @@
             "type": "shell",
             "command": "$ErrorActionPreference = 'Stop'; npm exec -- eslint tests/unit/cards/video-news.test.ts --max-warnings 0; exit $LASTEXITCODE",
             "isBackground": false,
-            "problemMatcher": [
-                "$eslint-stylish"
-            ],
+            "problemMatcher": ["$eslint-stylish"],
             "group": "test"
         },
         {
@@ -502,6 +475,54 @@
             "isBackground": false,
             "problemMatcher": [],
             "group": "test"
+        },
+        {
+            "label": "Focused Halacha Persistence Validation",
+            "type": "shell",
+            "command": "npm exec --no -- playwright test tests/e2e/halacha-overlay.spec.ts tests/e2e/persistence.spec.ts --project=chromium --workers=1 --reporter=dot",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Focused Unit Validation",
+            "type": "shell",
+            "command": "npm exec --no -- vitest run tests/unit/ui/ticker-overlay.test.ts tests/unit/ui/theme.test.ts tests/unit/ui/maximize.test.ts --reporter=dot",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Inspect Diagnostics Visual Diff",
+            "type": "shell",
+            "command": "npm exec --no -- playwright test tests/e2e/visual-regression.spec.ts --project=chromium --workers=1 --grep \"black theme / diag-overlay\" --reporter=dot",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Audit Latest Tool Versions",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Continue'; Write-Host '--- ROOT OUTDATED ---'; npm outdated --json; $rootExit = $LASTEXITCODE; Write-Host \"ROOT_EXIT=$rootExit\"; Push-Location worker; Write-Host '--- WORKER OUTDATED ---'; npm outdated --json; $workerExit = $LASTEXITCODE; Pop-Location; Write-Host \"WORKER_EXIT=$workerExit\"; if ($rootExit -gt 1 -or $workerExit -gt 1) { exit 1 }",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Inspect Toolchain Environment",
+            "type": "shell",
+            "command": "Write-Host '--- NODE/NPM ---'; node --version; npm --version; Write-Host '--- NPM CONFIG ---'; npm config get registry; npm config get strict-ssl; npm config get proxy; npm config get https-proxy; Write-Host '--- ROOT STATUS ---'; git status --short; Write-Host '--- OUTDATED LOGS ---'; Get-ChildItem \"$env:LOCALAPPDATA\\npm-cache\\_logs\" -Filter '*debug-0.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 2 -ExpandProperty FullName",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Query Latest Tool Metadata",
+            "type": "shell",
+            "command": "$ErrorActionPreference = 'Continue'; $packages = @('typescript','vite','vitest','@playwright/test','playwright','eslint','@eslint/js','typescript-eslint','stylelint','prettier','happy-dom','@types/node','wrangler','hono','valibot','@cloudflare/workers-types'); foreach ($package in $packages) { Write-Host \"--- $package ---\"; npm view $package version engines peerDependencies --json; Write-Host \"EXIT=$LASTEXITCODE\" }",
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
         }
     ]
 }

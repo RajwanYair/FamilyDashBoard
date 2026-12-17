@@ -57,6 +57,9 @@ async function seedConfigBeforeBoot(page: Page, seed: SeedConfig): Promise<void>
           config["autoTheme"] = false;
         }
         if (mode) config["screenMode"] = mode;
+        // Current schema + no primary countdown keeps a countdown timer out of tests.
+        config["configVersion"] = 14;
+        config["countdownCardDate"] = "";
         localStorage.setItem(configKey, JSON.stringify(config));
       } catch {
         /* quota / JSON errors in test env — non-fatal */
@@ -105,7 +108,8 @@ export async function pressAndOpen(
   key: string,
   selector: string,
 ): Promise<ReturnType<Page["locator"]>> {
-  await page.keyboard.press(key);
+  if (key === "?") await page.keyboard.type(key);
+  else await page.keyboard.press(key);
   await expectOverlayOpen(page, selector);
   return page.locator(selector).first();
 }
