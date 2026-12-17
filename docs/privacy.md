@@ -12,14 +12,20 @@
 **Almost none.** FamilyDashBoard is a private, offline-capable PWA that you self-host on a single
 household device. It has no user accounts, no sign-in, and no centralised server.
 
-| Data                     | Where it lives                               | Shared with anyone?                     |
-| ------------------------ | -------------------------------------------- | --------------------------------------- |
-| Family name              | Your browser's `localStorage`                | No                                      |
-| Calendar ICS URL         | Your browser's `localStorage`                | No — proxied anonymously via the worker |
-| City names / coordinates | Your browser's `localStorage`                | No — proxied anonymously via the worker |
-| Stock ticker symbols     | Your browser's `localStorage`                | No — proxied anonymously via the worker |
-| Birthdays                | Your browser's `localStorage`                | No                                      |
-| Runtime error messages   | Briefly via `POST /api/errors` to the worker | Error text only — no PII (see below)    |
+| Data                     | Where it lives                               | Shared with anyone?                                                    |
+| ------------------------ | -------------------------------------------- | ---------------------------------------------------------------------- |
+| Family name              | Your browser's `localStorage`                | No                                                                     |
+| Calendar ICS URL         | Your browser's `localStorage`                | Worker (if enabled); never in share links or proxies for private feeds |
+| City names / coordinates | Your browser's `localStorage`                | No — proxied anonymously via the worker                                |
+| Stock ticker symbols     | Your browser's `localStorage`                | No — proxied anonymously via the worker                                |
+| Birthdays                | Your browser's `localStorage`                | No                                                                     |
+| Runtime error messages   | Briefly via `POST /api/errors` to the worker | Error text only — no PII (see below)                                   |
+
+**Calendar feeds.** A private feed URL (one with credentials or a secret token in it) is sent only
+to your own Worker or directly to the calendar host. It is never forwarded to third-party CORS
+proxies (the dashboard logs `FDB-028` and shows no events if the host blocks direct access), and
+the share link in Settings leaves calendar URLs out. Public feeds may still use the proxy chain.
+Diagnostics exports reduce every URL to its origin.
 
 ---
 

@@ -92,6 +92,15 @@ describe("Config — shareConfigHash", () => {
     expect(decoded).not.toBeNull();
     expect(decoded!.theme).toBe("amber");
   });
+
+  it("never embeds private calendar feed URLs in a share link", () => {
+    const secret = "https://calendar.google.com/calendar/ical/x/private-SECRET0123456789/basic.ics";
+    const hash = shareConfigHash({ ...DEFAULT_CONFIG, calendarUrls: [secret] });
+    const bytes = Uint8Array.from(atob(hash.slice("#cfg=".length)), (c) => c.charCodeAt(0));
+    const raw = new TextDecoder().decode(bytes);
+    expect(raw).not.toContain("SECRET0123456789");
+    expect(loadConfigFromHash(hash)!.calendarUrls).toEqual([]);
+  });
 });
 
 describe("Config — loadConfigFromHash", () => {
