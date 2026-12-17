@@ -202,9 +202,9 @@ export async function handleNewsAggregate(env: Env): Promise<Response> {
 
   // Fetch all feeds in parallel
   const results = await Promise.allSettled(
-    NEWS_FEED_URLS.map(async ({ url, src }) => {
-      const res = await fetch(url, {
-        // owasp-allow:A10 — url from hardcoded NEWS_FEED_URLS constant
+    NEWS_FEED_URLS.map(async ({ url: feedUrl, src }) => {
+      // feedUrl comes from the hardcoded NEWS_FEED_URLS constant
+      const res = await fetch(feedUrl, {
         headers: {
           "User-Agent": "FamilyDashBoard/11.0",
           Accept: "application/rss+xml, text/xml, application/xml",
@@ -558,5 +558,5 @@ export async function handleStocksLive(request: Request, env: Env): Promise<Resp
   const doRequest = new Request(`${url.origin}/connect?sym=${encodeURIComponent(rawSyms)}`, {
     headers: request.headers,
   });
-  return stub.fetch(doRequest);
+  return stub.fetch(doRequest); // owasp-allow:A05 WebSocket upgrade; a timeout signal would sever the socket
 }

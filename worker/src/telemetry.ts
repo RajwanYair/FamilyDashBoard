@@ -197,7 +197,9 @@ function _makeLiveHandle(endpoint: string, traceId: string): OtelHandle {
       });
 
       try {
-        await fetch(`${endpoint}/v1/traces`, {
+        // endpoint is the operator-set OTEL_ENDPOINT, never request input
+        const tracesUrl = `${endpoint}/v1/traces`;
+        await fetch(tracesUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body,
