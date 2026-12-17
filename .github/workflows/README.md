@@ -71,7 +71,7 @@ If a change adds a new required quality gate, add it to `ci.yml` rather than cre
 
 ### Worker Deploy
 
-`deploy-worker.yml` is separate because the Worker has its own dependency model and lock file.
+`deploy-worker.yml` is separate because the Worker has its own dependency model and lock file. It type-checks the Worker on every run; without `CLOUDFLARE_API_TOKEN` it emits a warning and a "Worker NOT deployed" summary instead of failing, so a green run without the secrets is validation only, never evidence of a deployment.
 
 - `worker/` is the exception to the parent-tooling pattern
 - `worker/package-lock.json` is valid and expected
@@ -145,11 +145,11 @@ If a change adds a new required quality gate, add it to `ci.yml` rather than cre
 
 ## Secrets Inventory
 
-| Secret          | Used by             | Purpose                                                 |
-| --------------- | ------------------- | ------------------------------------------------------- |
-| `CF_API_TOKEN`  | `deploy-worker.yml` | Cloudflare API token for Worker deployment via Wrangler |
-| `CF_ACCOUNT_ID` | `deploy-worker.yml` | Cloudflare account identifier                           |
-| _(none others)_ | all others          | Workflows use `GITHUB_TOKEN` (auto-provisioned) only    |
+| Secret                  | Used by             | Purpose                                                 |
+| ----------------------- | ------------------- | ------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | `deploy-worker.yml` | Cloudflare API token for Worker deployment via Wrangler |
+| `CLOUDFLARE_ACCOUNT_ID` | `deploy-worker.yml` | Cloudflare account identifier                           |
+| _(none others)_         | all others          | Workflows use `GITHUB_TOKEN` (auto-provisioned) only    |
 
 > If you add a new secret, document it here and in the workflow that uses it.
 > Never commit secrets as plaintext. Never log secret values.
