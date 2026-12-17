@@ -5,9 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 
 ---
 
-## [Unreleased]
+## [15.8.0] — 2026-12-17
 
-> **Candidate scope since v15.7.0 — version not assigned; see ROADMAP Increment E**
+> **8,019 tests / 342 suites / 0 failures** — release hardening, storage and privacy fixes, dependency advisories patched
 
 - 🐛 **fix(calendar)**: cancelled (`STATUS:CANCELLED`) events no longer appear on the agenda or drive the next-event countdown
 - 🐛 **fix(core)**: cache writes no longer throw when `localStorage` is inaccessible; stale reads return `null` for entries without data
@@ -18,8 +18,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 - 🔧 **fix(release)**: release workflow checks the tag against `package.json`, requires exact-SHA CI and Pages runs, builds with a commit-derived `SOURCE_DATE_EPOCH`, compares two normalized archives, and signs `dist.zip`, `sw.js` and the manifest
 - 🔧 **fix(tests)**: benchmark gate requires a real Vitest exit and re-runs flagged files alone before failing; video-news tests no longer touch the network
 - 🔧 **ci**: Worker dependency audit scope, branch-protection alignment, LHCI thresholds, SHA-pinned actions
-- ⬆️ **deps**: Worker `hono` 4.13.5, `wrangler` 4.129.0, `valibot` 1.4.2, `@cloudflare/workers-types`
-- ⚠️ **known issue**: `worker/` `npm audit` reports 7 advisories with no installable patched release (ROADMAP S00-R2, E-R3)
+- ⬆️ **deps**: Worker `hono` ^4.13.23, `valibot` ^1.5.0, `@cloudflare/workers-types` ^5.20261216.1, `undici` override 7.30.5
+- 🔒 **fix(deps)**: root lockfile 108 → 20 advisories (0 critical/high, 0 in production) and Worker audit clean; `vite` 8.4.4, `vitest` 4.1.12, `happy-dom` 21.0.4, `eslint` 10.17.0, `typescript-eslint` 8.76.0, `markdownlint-cli2` 0.24.2, `wrangler` ^4.175.0 (local npm `prefer-offline` had served stale metadata)
+- 🔧 **ci(security)**: Security workflow audits production dependencies at moderate, the full tree at high, and the Worker at moderate; scripts typecheck added to the local gate
 
 ---
 

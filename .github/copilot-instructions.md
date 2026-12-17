@@ -1,4 +1,4 @@
-# GitHub Copilot Instructions — FamilyDashBoard v15.7.0
+# GitHub Copilot Instructions — FamilyDashBoard v15.8.0
 
 > TypeScript modular TV dashboard (`src/`) · Hebrew RTL · 7 themes · 12 cards · Vite 8 + TS 6.0.3 + Vitest 4.1.6 · Windows + PowerShell
 > Canonical gate: `npm run check`. Focused: `npm exec --no -- vitest run <file>` · `npm exec --no -- eslint <path> --max-warnings 0`. Coverage thresholds: `vitest.config.ts`.

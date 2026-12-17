@@ -1,4 +1,4 @@
-/* FamilyDashBoard ServiceWorker — v15.7.0
+/* FamilyDashBoard ServiceWorker — v15.8.0
  * APP_SHELL pre-cache · API network-first with offline fallback
  * NETWORK_BACK broadcast on reconnection · VERSION_ACTIVATED on activate
  * Stream SW.4: Migrated from sw.js to sw.ts (TypeScript + WebWorker lib)

@@ -1,6 +1,6 @@
 # AI Customizations — FamilyDashBoard
 
-> Version: v15.7.0 · Validation: `npm run check` · Coverage thresholds: see `vitest.config.ts`
+> Version: v15.8.0 · Validation: `npm run check` · Coverage thresholds: see `vitest.config.ts`
 > Human index only. The always-on rules live in [copilot-instructions.md](copilot-instructions.md); this file is not auto-loaded.
 
 ## Customization Model

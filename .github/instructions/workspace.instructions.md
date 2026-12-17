@@ -3,7 +3,7 @@ applyTo: "src/**,worker/**,tests/**,sw.ts,sw.js,vite.config.ts"
 description: "Use when: locating files, cache/fetch/SW architecture, keyboard shortcuts, or supported browsers in FamilyDashBoard."
 ---
 
-# FamilyDashBoard — v15.7.0
+# FamilyDashBoard — v15.8.0
 
 TypeScript modular TV dashboard · Vite 8 + TS 6.0.3 + Vitest 4.1.6 · Hebrew RTL · no runtime dependencies · 1920×1080+ always-on display · 7 themes · 3 screen modes · 12 cards
 
