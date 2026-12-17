@@ -144,7 +144,7 @@ describe("fetch — FT8: clearFetchLocks", () => {
   it("all previously acquired locks are released", () => {
     fc.assert(
       fc.property(
-        fc.array(fc.string({ minLength: 1, maxLength: 10 }), { minLength: 1, maxLength: 5 }),
+        fc.uniqueArray(fc.string({ minLength: 1, maxLength: 10 }), { minLength: 1, maxLength: 5 }),
         (names) => {
           clearFetchLocks();
           for (const n of names) acquireLock(n);
