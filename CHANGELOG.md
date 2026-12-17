@@ -5,6 +5,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 
 ---
 
+## [Unreleased]
+
+> **Candidate scope since v15.7.0 — version not assigned; see ROADMAP Increment E**
+
+- 🐛 **fix(calendar)**: cancelled (`STATUS:CANCELLED`) events no longer appear on the agenda or drive the next-event countdown
+- 🐛 **fix(core)**: cache writes no longer throw when `localStorage` is inaccessible; stale reads return `null` for entries without data
+- 🔒 **fix(core)**: diagnostics exports reduce URLs to their origin and the calendar failure log no longer names the private feed URL
+- ✨ **feat(config)**: config v14 ships no primary countdown and clears the elapsed Doomsday slot (2026-12-17 19:00)
+- ✨ **feat(core)**: freshness and provider-health tracking with per-provider TTLs and distinct observed/retrieved/rendered times
+- ♿ **fix(a11y)**: weather and dashboard accessibility roles and semantics repaired (axe `aria-prohibited-attr`, `aria-required-children`)
+- 🔧 **fix(release)**: release workflow checks the tag against `package.json`, requires exact-SHA CI and Pages runs, builds with a commit-derived `SOURCE_DATE_EPOCH`, compares two normalized archives, and signs `dist.zip`, `sw.js` and the manifest
+- 🔧 **fix(tests)**: benchmark gate requires a real Vitest exit and re-runs flagged files alone before failing; video-news tests no longer touch the network
+- 🔧 **ci**: Worker dependency audit scope, branch-protection alignment, LHCI thresholds, SHA-pinned actions
+- ⬆️ **deps**: Worker `hono` 4.13.5, `wrangler` 4.129.0, `valibot` 1.4.2, `@cloudflare/workers-types`
+- ⚠️ **known issue**: `worker/` `npm audit` reports 7 advisories with no installable patched release (ROADMAP S00-R2, E-R3)
+
+---
+
 ## [15.7.0] — 2026-06-02
 
 > **DX pipeline hardening · ROADMAP v13.0 · version bump**
