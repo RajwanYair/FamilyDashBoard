@@ -170,3 +170,100 @@ describe("removeFreshnessBadge", () => {
     expect(container.children).toHaveLength(0);
   });
 });
+
+describe("provider freshness boundary drill (S02-R1)", () => {
+  const T0 = new Date("2026-12-17T10:00:00Z").getTime();
+
+  beforeEach(() => {
+    vi.setSystemTime(T0);
+  });
+
+  it("flips fresh to aging to stale exactly after 1x and 2x TTL", () => {
+    const ttl = 10 * MS_PER_MIN;
+    expect(freshnessState(ttl, ttl)).toBe("fresh");
+    expect(freshnessState(ttl + 1, ttl)).toBe("aging");
+    expect(freshnessState(2 * ttl, ttl)).toBe("aging");
+    expect(freshnessState(2 * ttl + 1, ttl)).toBe("stale");
+  });
+
+  it("falls back to a 15 minute TTL for a card without a provider policy", () => {
+    markFresh("unlisted-card");
+    expect(getFreshnessSnapshot("unlisted-card")?.ttlMs).toBe(15 * MS_PER_MIN);
+  });
+
+  it("gives alerts a shorter TTL than weather and the AI briefing a longer one", () => {
+    markFresh("alerts");
+    markFresh("weather");
+    markFresh("ai-synthesis");
+    const alerts = getFreshnessSnapshot("alerts")?.ttlMs ?? 0;
+    const weather = getFreshnessSnapshot("weather")?.ttlMs ?? 0;
+    const ai = getFreshnessSnapshot("ai-synthesis")?.ttlMs ?? 0;
+    expect(alerts).toBeLessThan(weather);
+    expect(ai).toBe(4 * 60 * MS_PER_MIN);
+  });
+
+  it("accepts an observation up to 5 minutes ahead and rejects one a millisecond later", () => {
+    markFresh("weather", { observedAtMs: T0 + 5 * MS_PER_MIN });
+    expect(getFreshnessSnapshot("weather")?.observedAtMs).toBe(T0 + 5 * MS_PER_MIN);
+    markFresh("weather", { observedAtMs: T0 + 5 * MS_PER_MIN + 1 });
+    expect(getFreshnessSnapshot("weather")?.observedAtMs).toBeNull();
+  });
+
+  it("ignores non-finite timestamps and uses the retrieval time", () => {
+    markFresh("news", { observedAtMs: Number.NaN, retrievedAtMs: Number.POSITIVE_INFINITY });
+    const snap = getFreshnessSnapshot("news");
+    expect(snap?.observedAtMs).toBeNull();
+    expect(snap?.retrievedAtMs).toBe(T0);
+  });
+
+  it("never lets a fresh render time hide an old observation", () => {
+    const ttl = 15 * MS_PER_MIN;
+    markFresh("weather", {
+      observedAtMs: T0 - 3 * ttl,
+      retrievedAtMs: T0 - 2 * ttl,
+      renderedAtMs: T0,
+      ttlMs: ttl,
+    });
+    const snap = getFreshnessSnapshot("weather");
+    expect(snap?.state).toBe("stale");
+    expect(snap?.ageMs).toBe(3 * ttl);
+  });
+
+  it("ages a stored snapshot as the clock advances without a new fetch", () => {
+    markFresh("weather", { ttlMs: 10 * MS_PER_MIN });
+    expect(getFreshnessSnapshot("weather")?.state).toBe("fresh");
+    vi.setSystemTime(T0 + 10 * MS_PER_MIN + 1);
+    expect(getFreshnessSnapshot("weather")?.state).toBe("aging");
+    vi.setSystemTime(T0 + 20 * MS_PER_MIN + 1);
+    expect(getFreshnessSnapshot("weather")?.state).toBe("stale");
+  });
+
+  it("clamps a clock that moves backwards to age zero", () => {
+    markFresh("weather");
+    vi.setSystemTime(T0 - 60 * MS_PER_MIN);
+    expect(getFreshnessSnapshot("weather")?.ageMs).toBe(0);
+  });
+
+  it("refreshes a mounted badge every 30 seconds and stops ticking after removal", () => {
+    markFresh("weather", { ttlMs: 10 * MS_PER_MIN });
+    const host = document.createElement("div");
+    const badge = renderFreshnessBadge("weather", host);
+    expect(badge.dataset["state"]).toBe("fresh");
+    vi.setSystemTime(T0 + 11 * MS_PER_MIN);
+    vi.advanceTimersByTime(30_000);
+    expect(badge.dataset["state"]).toBe("aging");
+    removeFreshnessBadge("weather");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("clears an unmarked badge instead of showing a stale age", () => {
+    markFresh("weather");
+    const host = document.createElement("div");
+    const badge = renderFreshnessBadge("weather", host);
+    resetFreshness();
+    badge.textContent = "x";
+    const rebuilt = renderFreshnessBadge("weather", host);
+    expect(rebuilt.textContent).toBe("");
+    expect(rebuilt.hasAttribute("datetime")).toBe(false);
+  });
+});
