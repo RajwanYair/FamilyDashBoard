@@ -617,11 +617,9 @@ describe("Calendar — loadCalendar paths", () => {
   });
 
   it("never sends a private feed URL to a third-party proxy", async () => {
-    const secret = "private-0123456789abcdef0123456789abcdef";
-    localStorage.setItem(
-      "dash_ics_url",
-      `https://calendar.google.com/calendar/ical/me%40example.com/${secret}/basic.ics`,
-    );
+    const feedUrl =
+      "https://calendar.google.com/calendar/ical/me%40example.com/private-0123456789abcdef0123456789abcdef/basic.ics";
+    localStorage.setItem("dash_ics_url", feedUrl);
     vi.mocked(fetchCore.acquireLock).mockReturnValueOnce(true);
     vi.mocked(fetchCore.fetchWithTimeout).mockRejectedValue(new Error("cors"));
     initCalendarCard();
