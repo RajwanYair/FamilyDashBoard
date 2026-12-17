@@ -15,7 +15,8 @@
 import { nowMs, fromEpochMs } from "./temporal";
 
 export type ProviderStatus = "ok" | "degraded" | "down";
-export type ProviderFailureStage = "worker" | "direct" | "proxy" | "parse" | "cache" | "unknown";
+export type ProviderFailureStage =
+  "worker" | "direct" | "proxy" | "parse" | "cache" | "rate-limited" | "unknown";
 
 export interface ProviderHealth {
   /** Provider identifier (e.g. "open-meteo", "yahoo-finance"). */

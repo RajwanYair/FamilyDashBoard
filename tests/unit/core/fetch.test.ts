@@ -243,6 +243,18 @@ describe("fetchJSON — all proxies exhausted throws", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 } as Response));
     await expect(fetchJSON("https://example.com/api")).rejects.toThrow(/All proxies failed/);
   });
+
+  it("tags the final error with status 429 when a hop was rate limited", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 429 } as Response));
+    await expect(fetchJSON("https://example.com/api")).rejects.toMatchObject({ status: 429 });
+  });
+
+  it("does not tag the error when no hop returned 429", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 } as Response));
+    const err = await fetchJSON("https://example.com/api").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as { status?: number }).status).toBeUndefined();
+  });
 });
 
 // ── fetchJSON — allorigins malformed JSON ──
