@@ -48,7 +48,22 @@ jobs:
         working-directory: worker
         run: npm run typecheck
 
+      - name: Check deploy credentials
+        id: creds
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Worker not deployed::CLOUDFLARE_API_TOKEN is not configured; the Worker was validated but NOT deployed."
+            echo "### Worker NOT deployed" >> "$GITHUB_STEP_SUMMARY"
+            echo "Type check passed. Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to deploy. A green run without them is not a deployment." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Deploy via Wrangler
+        if: steps.creds.outputs.configured == 'true'
         working-directory: worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

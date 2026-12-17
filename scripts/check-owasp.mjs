@@ -224,7 +224,7 @@ const RULES = [
     category: "A10",
     label: "fetch() with user-controlled URL variable (possible SSRF analogue)",
     severity: "warn",
-    pattern: /\bfetch\s*\(\s*(?:params|req|request|input|userInput|url)\b/i,
+    pattern: /(?<!\basync\s)\bfetch\s*\(\s*(?:params|req|request|input|userInput|url)\b/i,
   },
 
   // A03 — Injection

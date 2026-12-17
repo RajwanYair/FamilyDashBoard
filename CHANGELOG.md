@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 
 ---
 
+## [Unreleased]
+
+- 🔧 **ci(deploy-worker)**: the Worker deploy step is skipped with a visible warning and a "Worker NOT deployed" job summary when `CLOUDFLARE_API_TOKEN` is not configured, instead of failing the run; typecheck still runs
+- 📝 **docs(ci)**: workflow README lists the real secret names (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)
+- 📝 **docs(roadmap)**: v15.8.0 release evidence recorded; Increment F (post-v15.8 sustainability) added
+
+---
+
 ## [15.8.0] — 2026-12-17
 
 > **8,019 tests / 342 suites / 0 failures** — release hardening, storage and privacy fixes, dependency advisories patched
