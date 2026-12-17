@@ -84,10 +84,12 @@ If a change adds a new required quality gate, add it to `ci.yml` rather than cre
 `release.yml` is triggered by version tags.
 
 - it re-runs the repository's canonical production gate (`npm run check`)
+- it rejects tags that do not match `package.json` and requires successful CI and Pages runs for the exact tagged SHA
 - it runs the CI-only supply-chain checks that are not part of `npm run check`
-- it packages `dist.zip`
+- it creates a normalized, sorted `dist.zip` and compares it against a second clean build before publishing
+- it publishes a signed rebuilder-manifest sidecar and verifies that the rebuild workflow uses the same archive layout
 - it attests and signs artifacts before publishing the release
-- it attaches `dist.zip`, checksums, both Cosign bundles, `sw.js`, `dist/icon.svg`, and the SBOM
+- it attaches `dist.zip`, checksums, Cosign bundles, `sw.js`, the rebuilder manifest, `dist/icon.svg`, and the SBOM
 - publication fails if any declared attachment is missing; regression coverage lives in `tests/unit/scripts/release-workflow.test.ts`
 - it uses generated release notes plus the repository release-note configuration in `.github/release.yml`
 
@@ -113,28 +115,28 @@ If a change adds a new required quality gate, add it to `ci.yml` rather than cre
 
 ## Permissions Matrix
 
-| Workflow                    | contents | pages | id-token | deployments | pull-requests | security-events | issues |
-| --------------------------- | -------- | ----- | -------- | ----------- | ------------- | --------------- | ------ |
-| `ci.yml`                    | read     | —     | —        | —           | read          | —               | —      |
-| `deploy.yml`                | read     | write | write    | —           | —             | —               | —      |
-| `release.yml`               | write    | —     | —        | write       | —             | —               | —      |
-| `deploy-worker.yml`         | read     | —     | —        | —           | —             | —               | —      |
-| `auto-label.yml`            | read     | —     | —        | —           | write         | —               | —      |
-| `dependabot-auto-merge.yml` | write    | —     | —        | —           | write         | —               | —      |
-| `codeql.yml`                | read     | —     | —        | —           | —             | write           | —      |
-| `scorecard.yml`             | read-all | —     | write    | —           | —             | write           | —      |
-| `stale.yml`                 | —        | —     | —        | —           | write         | —               | write  |
-| `supply-chain.yml`          | read     | —     | —        | —           | write         | —               | write  |
-| `perf-regression.yml`       | read     | —     | —        | —           | write         | —               | —      |
-| `trivy.yml`                 | read     | —     | —        | —           | —             | write           | —      |
-| `trufflehog.yml`            | read     | —     | —        | —           | —             | —               | —      |
-| `zap-baseline.yml`          | read     | —     | —        | —           | —             | —               | write  |
-| `sbom.yml`                  | read     | —     | —        | —           | —             | —               | —      |
-| `visual-baselines.yml`      | write    | —     | —        | —           | —             | —               | —      |
-| `branch-protection.yml`     | read     | —     | —        | —           | —             | —               | —      |
-| `security.yml`              | read     | —     | —        | —           | —             | —               | —      |
-| `release-drafter.yml`       | write    | —     | —        | —           | read          | —               | —      |
-| `sync-labels.yml`           | —        | —     | —        | —           | —             | —               | write  |
+| Workflow                    | contents | pages | id-token | deployments | pull-requests | security-events | issues | attestations | actions |
+| --------------------------- | -------- | ----- | -------- | ----------- | ------------- | --------------- | ------ | ------------ | ------- |
+| `ci.yml`                    | read     | —     | —        | —           | read          | —               | —      | —            | —       |
+| `deploy.yml`                | read     | write | write    | —           | —             | —               | —      | —            | —       |
+| `release.yml`               | write    | —     | write    | —           | —             | —               | —      | write        | read    |
+| `deploy-worker.yml`         | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `auto-label.yml`            | read     | —     | —        | —           | write         | —               | —      | —            | —       |
+| `dependabot-auto-merge.yml` | write    | —     | —        | —           | write         | —               | —      | —            | —       |
+| `codeql.yml`                | read     | —     | —        | —           | —             | write           | —      | —            | —       |
+| `scorecard.yml`             | read-all | —     | write    | —           | —             | write           | —      | —            | —       |
+| `stale.yml`                 | —        | —     | —        | —           | write         | —               | write  | —            | —       |
+| `supply-chain.yml`          | read     | —     | —        | —           | write         | —               | write  | —            | —       |
+| `perf-regression.yml`       | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `trivy.yml`                 | read     | —     | —        | —           | —             | write           | —      | —            | —       |
+| `trufflehog.yml`            | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `zap-baseline.yml`          | read     | —     | —        | —           | —             | —               | write  | —            | —       |
+| `sbom.yml`                  | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `visual-baselines.yml`      | write    | —     | —        | —           | —             | —               | —      | —            | —       |
+| `branch-protection.yml`     | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `security.yml`              | read     | —     | —        | —           | —             | —               | —      | —            | —       |
+| `release-drafter.yml`       | write    | —     | —        | —           | read          | —               | —      | —            | read    |
+| `sync-labels.yml`           | —        | —     | —        | —           | write         | —               | write  | —            | —       |
 
 > Principle: **least privilege**. Only grant the minimum permissions required for the workflow to function.
 > The `id-token: write` on `deploy.yml` is required for OIDC authentication with GitHub Pages.

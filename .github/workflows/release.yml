@@ -30,6 +30,7 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: write
+      actions: read
       id-token: write
       attestations: write
     steps:
@@ -37,12 +38,41 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set deterministic build timestamp
+        run: echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$GITHUB_SHA")" >> "$GITHUB_ENV"
+
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "24"
 
       - name: Install CI toolchain
         run: bash .github/ci/install-tools.sh
+
+      - name: Validate release tag version
+        run: |
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          EXPECTED_TAG="v${PACKAGE_VERSION}"
+          if [[ "$GITHUB_REF_NAME" != "$EXPECTED_TAG" ]]; then
+            echo "::error::Release tag $GITHUB_REF_NAME does not match package version $EXPECTED_TAG"
+            exit 1
+          fi
+
+      - name: Verify same-SHA CI and Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in ci.yml deploy.yml; do
+            response=$(curl --fail-with-body --silent --show-error \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/runs?head_sha=${GITHUB_SHA}&status=completed&per_page=100")
+            if ! jq -e --arg sha "$GITHUB_SHA" \
+              'any(.workflow_runs[]; .head_sha == $sha and .conclusion == "success")' \
+              <<< "$response" >/dev/null; then
+              echo "::error::No successful ${workflow} run found for ${GITHUB_SHA}"
+              exit 1
+            fi
+          done
 
       - name: Full repository quality gate
         run: npm run check
@@ -71,11 +101,21 @@ jobs:
       - name: Release checklist in step summary (V13-OPS)
         run: node scripts/release-checklist.mjs
 
-      - name: Release readiness report (V13-OPS)
+      - name: Release metadata report (V13-OPS)
         run: node scripts/release-report.mjs --no-gates | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Package dist
-        run: zip -r dist.zip dist/ -x "dist/**/*.map"
+        run: bash scripts/package-dist.sh dist.zip
+
+      - name: Verify reproducible package
+        run: |
+          npm run build
+          bash scripts/package-dist.sh dist-rebuild.zip
+          cmp dist.zip dist-rebuild.zip
+          rm dist-rebuild.zip
+
+      - name: Generate rebuilder manifest
+        run: node scripts/check-reproducible.mjs
 
       - name: Generate SBOM (CycloneDX)
         run: |
@@ -91,12 +131,13 @@ jobs:
           sha256sum dist.zip > dist.zip.sha256
           sha256sum sw.js >> dist.zip.sha256
           sha256sum dist/icon.svg >> dist.zip.sha256
+          sha256sum dist/rebuilder-manifest.json >> dist.zip.sha256
           cat dist.zip.sha256
 
       - name: Generate changelog
         id: changelog
         run: |
-          PREV_TAG=$(git tag --sort=-creatordate | sed -n '2p')
+          PREV_TAG=$(git describe --tags --abbrev=0 "${GITHUB_SHA}^" 2>/dev/null || true)
           if [ -z "$PREV_TAG" ]; then
             COMMITS=$(git log --pretty=format:"- %s (%h)" --no-merges)
           else
@@ -125,12 +166,11 @@ jobs:
         run: |
           cosign sign-blob --bundle=dist.zip.bundle --yes dist.zip
           cosign sign-blob --bundle=sw.js.bundle --yes sw.js
+          cosign sign-blob --bundle=rebuilder-manifest.json.bundle --yes dist/rebuilder-manifest.json
           echo "=== Cosign bundle summary ===" >> "$GITHUB_STEP_SUMMARY"
           echo "dist.zip signed: dist.zip.bundle" >> "$GITHUB_STEP_SUMMARY"
           echo "sw.js signed: sw.js.bundle" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Generate rebuilder manifest
-        run: node scripts/check-reproducible.mjs
+          echo "rebuilder manifest signed: rebuilder-manifest.json.bundle" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.3.2
@@ -150,5 +190,7 @@ jobs:
             dist.zip.bundle
             sw.js
             sw.js.bundle
+            dist/rebuilder-manifest.json
+            rebuilder-manifest.json.bundle
             dist/icon.svg
             sbom.json

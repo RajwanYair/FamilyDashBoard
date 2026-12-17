@@ -78,6 +78,9 @@ jobs:
           ref: ${{ steps.resolve.outputs.tag }}
           fetch-depth: 0
 
+      - name: Set deterministic build timestamp
+        run: echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
+
       # ── 3. Hermetic Node setup ─────────────────────────────────────────────
       - uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
         with:
@@ -93,9 +96,7 @@ jobs:
       # ── 5. Create dist.zip (same method as release.yml) ───────────────────
       - name: Create dist.zip
         run: |
-          cd dist
-          zip -r ../dist-rebuild.zip .
-          cd ..
+          bash scripts/package-dist.sh dist-rebuild.zip
           sha256sum dist-rebuild.zip | awk '{print $1}' > dist-rebuild.zip.sha256
 
       # ── 6. Download official dist.zip from release ────────────────────────
@@ -111,17 +112,29 @@ jobs:
             "https://api.github.com/repos/${{ github.repository }}/releases/tags/$TAG")
 
           DIST_URL=$(echo "$RELEASE_DATA" | jq -r '.assets[] | select(.name == "dist.zip") | .browser_download_url')
+          MANIFEST_URL=$(echo "$RELEASE_DATA" | jq -r '.assets[] | select(.name == "rebuilder-manifest.json") | .browser_download_url')
 
           if [[ -z "$DIST_URL" || "$DIST_URL" == "null" ]]; then
             echo "::error::No dist.zip asset found for release $TAG"
             exit 1
           fi
+          if [[ -z "$MANIFEST_URL" || "$MANIFEST_URL" == "null" ]]; then
+            echo "::error::No rebuilder-manifest.json asset found for release $TAG"
+            exit 1
+          fi
 
           curl -sS -L -o dist-official.zip "$DIST_URL"
+          curl -sS -L -o rebuilder-manifest-release.json "$MANIFEST_URL"
           sha256sum dist-official.zip | awk '{print $1}' > dist-official.zip.sha256
 
           echo "official=$(cat dist-official.zip.sha256)" >> "$GITHUB_OUTPUT"
           echo "rebuild=$(cat dist-rebuild.zip.sha256)" >> "$GITHUB_OUTPUT"
+          expected_manifest_hash=$(jq -r '.artefacts["dist.zip"]' rebuilder-manifest-release.json)
+          actual_release_hash=$(cat dist-official.zip.sha256)
+          if [[ "$expected_manifest_hash" != "$actual_release_hash" ]]; then
+            echo "::error::Published manifest dist.zip hash does not match the downloaded release asset"
+            exit 1
+          fi
 
       # ── 7. Compare SHA-256 ────────────────────────────────────────────────
       - name: Compare SHA-256 hashes
@@ -145,7 +158,10 @@ jobs:
 
       # ── 8. Generate rebuilder manifest for comparison ─────────────────────
       - name: Generate rebuilder manifest
-        run: node scripts/check-reproducible.mjs
+        run: node scripts/check-reproducible.mjs --archive dist-rebuild.zip
+
+      - name: Verify published manifest inputs
+        run: node scripts/check-reproducible.mjs --verify rebuilder-manifest-release.json
 
       # ── 9. Open GitHub issue on mismatch (for human review) ───────────────
       - name: Open issue on SHA-256 mismatch

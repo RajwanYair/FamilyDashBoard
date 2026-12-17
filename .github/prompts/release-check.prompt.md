@@ -92,7 +92,7 @@ All GitHub issues assigned to the milestone must be **closed** with a commit has
 
 ## 7. Tag & Release
 
-Only after all 12 gates are green:
+Only after every required gate above is green:
 
 ```powershell
 git tag vX.Y.Z

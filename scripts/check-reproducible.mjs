@@ -17,21 +17,23 @@
  *   - SHA-256 of key build inputs (package.json, vite.config.ts, tsconfig.json)
  *   - A "verification instructions" block for the third-party rebuilder
  *
- * The manifest is written to `dist/rebuilder-manifest.json` (included in
- * dist.zip) so any downloader can verify determinism.
+ * The manifest is written to `dist/rebuilder-manifest.json` and published as
+ * a signed sidecar because it records dist.zip's hash and cannot be embedded
+ * in that archive without creating a self-referential hash.
  *
  * Exit 1 if the build environment is unsuitable (no dist/ present).
- * Exit 0 in CI (pre-build) mode — only writes the manifest template.
+ * In CI, a missing dist/ is a failure; local runs create dist/ for a template.
  *
  * Usage:
  *   node scripts/check-reproducible.mjs            # in CI after build
  *   node scripts/check-reproducible.mjs --dry-run  # pre-build check only
+ *   node scripts/check-reproducible.mjs --archive dist-rebuild.zip
  *   node scripts/check-reproducible.mjs --verify dist/rebuilder-manifest.json  # compare inputs
  */
 
 import { createHash } from "crypto";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
-import { join, dirname } from "path";
+import { join, dirname, resolve } from "path";
 import { execSync } from "child_process";
 import { fileURLToPath } from "url";
 
@@ -42,6 +44,12 @@ const MANIFEST_PATH = join(DIST, "rebuilder-manifest.json");
 const isDryRun = process.argv.includes("--dry-run");
 const verifyIdx = process.argv.indexOf("--verify");
 const verifyPath = verifyIdx !== -1 ? process.argv[verifyIdx + 1] : null;
+const archiveIdx = process.argv.indexOf("--archive");
+const archiveArg = archiveIdx === -1 ? "dist.zip" : process.argv[archiveIdx + 1];
+if (!archiveArg || archiveArg.startsWith("--")) {
+  console.error("[check-reproducible] --archive requires a path");
+  process.exit(1);
+}
 
 /** @param {string} filePath  @returns {string} */
 function sha256File(filePath) {
@@ -73,7 +81,7 @@ function getNpmVersion() {
 }
 
 const gitHead = getGitHead();
-const distZipPath = join(ROOT, "dist.zip");
+const distZipPath = resolve(ROOT, archiveArg);
 
 const manifest = {
   _schema: "fdb-rebuilder-manifest-v1",

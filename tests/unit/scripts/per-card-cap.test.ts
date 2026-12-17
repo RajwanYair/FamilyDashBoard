@@ -38,6 +38,10 @@ describe("check-bundle-size per-card cap ", () => {
     expect(warn).toBeLessThan(hard);
   });
 
+  it("keeps the global CSS gzip ceiling at 32 KB", () => {
+    expect(text).toMatch(/CSS_BUDGET_KB\s*=\s*32/);
+  });
+
   it("script exits 1 on hard-cap breach (process.exit(1) present)", () => {
     expect(text).toMatch(/perCardCapOk[\s\S]*process\.exit\(1\)/);
   });

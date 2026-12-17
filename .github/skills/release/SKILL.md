@@ -94,7 +94,7 @@ git tag vX.Y.Z
 git push origin main --tags
 ```
 
-`release.yml` auto-creates GitHub Release + attaches `dist.zip`, `sw.js`, and `dist/icon.svg` on `v*.*.*` tags.
+`release.yml` validates the tag/version, requires successful CI and Pages runs for the exact SHA, then builds and compares normalized archives before publication. It attaches `dist.zip`, checksums, Cosign bundles, `sw.js`, the signed rebuilder manifest, `dist/icon.svg`, and the SBOM.
 
 ## Verification
 

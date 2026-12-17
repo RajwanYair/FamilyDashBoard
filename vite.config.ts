@@ -7,6 +7,15 @@ import { execSync } from "node:child_process";
 
 const root = import.meta.dirname;
 const tempBase = join(tmpdir(), "fdb-dev");
+const buildTime = (() => {
+  const sourceDateEpoch = process.env["SOURCE_DATE_EPOCH"];
+  if (sourceDateEpoch === undefined) return new Date().toISOString();
+  const epochSeconds = Number(sourceDateEpoch);
+  if (!Number.isSafeInteger(epochSeconds) || epochSeconds < 0) {
+    throw new Error("SOURCE_DATE_EPOCH must be a non-negative integer");
+  }
+  return new Date(epochSeconds * 1000).toISOString();
+})();
 
 // Read app version once at config time so all plugins share it.
 const appVersion: string = (
@@ -77,12 +86,12 @@ const removeCrossOrigin: Plugin = {
         "",
       );
       // 2. Fix all /FamilyDashBoard/ absolute refs to relative for file://
-      result = result.replace(/\/FamilyDashBoard\//g, "./");
+      result = result.replaceAll("/FamilyDashBoard/", "./");
       // 3. Convert module scripts to plain scripts — Chrome enforces CORS for
       //    type="module" fetches; file:// has no CORS headers, so they fail.
       //    The IIFE bundle has no runtime `import` statements, so plain <script>
       //    is functionally identical and loads without CORS restrictions.
-      result = result.replace(/<script type="module"/g, "<script");
+      result = result.replaceAll('<script type="module"', "<script");
       // 4. Remove all modulepreload links — they're only meaningful for ES modules
       result = result.replace(/<link[^>]*rel="modulepreload"[^>]*\/?>\s*/gi, "");
     }
@@ -194,7 +203,7 @@ export default defineConfig(({ command }) => ({
 
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
-    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    __BUILD_TIME__: JSON.stringify(buildTime),
     // Proxy chain retained in all builds as safety net for unreachable Worker.
     // Runtime control: localStorage `dash_network_mode` — see constants.ts.
     __USE_PROXIES__: JSON.stringify(true),
@@ -265,7 +274,7 @@ export default defineConfig(({ command }) => ({
         define: {
           "import.meta": "{}",
           __APP_VERSION__: JSON.stringify(appVersion),
-          __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+          __BUILD_TIME__: JSON.stringify(buildTime),
           __USE_PROXIES__: JSON.stringify(true),
         },
       }

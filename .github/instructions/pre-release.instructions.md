@@ -122,6 +122,8 @@ Use the `renderMermaidDiagram` or `mermaid-diagram-validator` tool to generate/v
 
 ## 7 · Git & Release
 
+Before tagging, confirm that the candidate commit has successful CI and Pages runs on the exact same SHA. The release workflow enforces this, validates the tag against `package.json`, and compares two normalized production archives before publication. After publication, review the rebuilder manifest, checksum, SBOM, provenance attestation, and Cosign bundles.
+
 ```powershell
 # Ensure main is clean
 git status
@@ -137,7 +139,7 @@ git push origin main --tags
 ```
 
 - Tag format: `vMAJOR.MINOR.PATCH` — `release.yml` auto-creates GitHub Release on push
-- Attach `dist.zip`, `sw.js`, `dist/icon.svg` — handled by `release.yml` automatically
+- Attach `dist.zip`, `sw.js`, `dist/icon.svg`, the rebuilder manifest, SBOM, checksums, and Cosign bundles — handled by `release.yml` automatically
 - After tag push: verify both `release.yml` and the Pages deploy triggered from successful `ci.yml` are green
 
 ---

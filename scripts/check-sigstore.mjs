@@ -12,7 +12,7 @@
  *   - release.yml does not exist
  *   - cosign sign-blob step for dist.zip is missing
  *   - cosign sign-blob step for sw.js is missing
- *   - dist.zip.bundle is not listed as a release artefact
+ *   - a signed release artefact is missing its downloadable Cosign bundle
  *
  * Usage:
  *   node scripts/check-sigstore.mjs
@@ -73,14 +73,18 @@ if (hasSignSw) {
   fail("cosign sign-blob for sw.js is missing from release.yml — service worker is unsigned");
 }
 
-// ── Check 4: bundle files included in release artefacts ────────────────────
-const hasBundleFiles = content.includes("dist.zip.bundle");
-if (hasBundleFiles) {
-  pass("dist.zip.bundle is listed as a release artefact");
-} else {
-  fail(
-    "dist.zip.bundle is not listed in release artefacts — Sigstore verification bundles will not be downloadable",
-  );
+// ── Check 4: signatures and bundles for every signed release artefact ──────
+for (const artefact of ["dist.zip", "sw.js", "rebuilder-manifest.json"]) {
+  const bundle = artefact === "dist.zip" ? "dist.zip.bundle" : `${artefact}.bundle`;
+  if (!content.includes(bundle)) {
+    fail(`${bundle} is not listed in release artefacts — verification bundle is not downloadable`);
+    continue;
+  }
+  if (!content.includes(`cosign sign-blob --bundle=${bundle}`)) {
+    fail(`cosign signing command for ${artefact} is missing`);
+    continue;
+  }
+  pass(`${artefact} signing command and ${bundle} release attachment are present`);
 }
 
 if (exitCode === 0) {
