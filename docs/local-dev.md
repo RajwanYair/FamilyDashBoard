@@ -150,6 +150,11 @@ not completion evidence: a later failure, signal termination, missing report, or
 timeout fails the gate. Diagnose surviving timers or requests instead of treating
 an unfinished run as a pass. Benchmark timing budgets remain enforced separately.
 
+Run one full-suite, build, or benchmark process at a time. Overlapping runs compete
+for CPU and the `dist/` directory, which inflates per-file timings and produced 10-15
+false budget violations in one session. When a single run flags files, the checker
+re-runs only those files alone and fails only if they still exceed the same budget.
+
 The VS Code task `S01: Benchmark Gate Regression` runs the Node script-test
 TypeScript project, lint, formatting, and script regression suites. It uses one
 Vitest thread for this focused check; it does not replace the full repository gate.
