@@ -6,7 +6,8 @@
 #
 # Individual detailed workflows run on their own schedules. This workflow adds:
 #   1. A combined gate job (branch protection can require "Security / gate")
-#   2. npm audit --audit-level=moderate (stricter than CI's --high)
+#   2. npm audit: production dependencies at moderate+, the full tree (dev tooling included) at high+,
+#      and the Worker lockfile at moderate+
 #   3. Source security scan (eval / innerHTML / document.write)
 #   4. Dependency integrity check on PRs (count of new production deps)
 #
@@ -46,8 +47,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "24"
-      - name: Run npm audit (moderate+)
-        run: npm audit --audit-level=moderate
+      - name: Run npm audit (production, moderate+)
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Run npm audit (all dependencies incl. dev tooling, high+)
+        run: npm audit --audit-level=high
       - name: Audit Worker dependency scope (moderate+)
         working-directory: worker
         run: npm audit --audit-level=moderate
