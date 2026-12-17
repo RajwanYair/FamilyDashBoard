@@ -23,8 +23,16 @@ import {
 } from "../types/config";
 import { diagLog } from "./diag";
 import { state } from "./state";
-import { nowISO } from "./temporal";
+import { nowISO, nowMs, parsePlainDateTime } from "./temporal";
 import { LS_CONFIG, LS_NETWORK_MODE } from "./constants";
+
+// The v13 shipped primary countdown; v14 recognizes it to retire it after the event.
+const DOOMSDAY_COUNTDOWN = {
+  title: "🎬 הנוקמים: Doomsday",
+  date: "2026-12-17",
+  time: "19:00",
+  doneMsg: "🎬 הסרט מתחיל!",
+} as const;
 
 /**
  * Run forward migrations on a raw config object.
@@ -222,14 +230,33 @@ export function migrateConfig(raw: Partial<DashboardConfig>): Partial<DashboardC
 
   // v12 → v13: primary countdown points at the Avengers: Doomsday screening (Thu 17 Dec 2026, 19:00).
   if (version < 13) {
-    cfg.countdownCardTitle = DEFAULT_CONFIG.countdownCardTitle;
-    cfg.countdownCardDate = DEFAULT_CONFIG.countdownCardDate;
-    cfg.countdownCardTime = DEFAULT_CONFIG.countdownCardTime;
-    cfg.countdownCardDoneMsg = DEFAULT_CONFIG.countdownCardDoneMsg;
+    cfg.countdownCardTitle = DOOMSDAY_COUNTDOWN.title;
+    cfg.countdownCardDate = DOOMSDAY_COUNTDOWN.date;
+    cfg.countdownCardTime = DOOMSDAY_COUNTDOWN.time;
+    cfg.countdownCardDoneMsg = DOOMSDAY_COUNTDOWN.doneMsg;
     cfg.countdownCardRecurrence = "";
     cfg.countdownCardStartDate = "";
     cfg.configVersion = 13;
     diagLog("[config] migrated v12 → v13: primary countdown set to Doomsday");
+  }
+
+  // v13 → v14: shipped countdowns are no longer defaults; clear the untouched Doomsday one once elapsed.
+  if (version < 14) {
+    const untouched =
+      cfg.countdownCardTitle === DOOMSDAY_COUNTDOWN.title &&
+      cfg.countdownCardDate === DOOMSDAY_COUNTDOWN.date &&
+      cfg.countdownCardTime === DOOMSDAY_COUNTDOWN.time &&
+      !cfg.countdownCardRecurrence;
+    const target = parsePlainDateTime(`${DOOMSDAY_COUNTDOWN.date}T${DOOMSDAY_COUNTDOWN.time}:00`);
+    if (untouched && nowMs() >= target.getTime()) {
+      cfg.countdownCardTitle = DEFAULT_CONFIG.countdownCardTitle;
+      cfg.countdownCardDate = DEFAULT_CONFIG.countdownCardDate;
+      cfg.countdownCardTime = DEFAULT_CONFIG.countdownCardTime;
+      cfg.countdownCardDoneMsg = DEFAULT_CONFIG.countdownCardDoneMsg;
+      cfg.countdownCardStartDate = "";
+    }
+    cfg.configVersion = 14;
+    diagLog("[config] migrated v13 → v14: elapsed Doomsday countdown retired");
   }
 
   return cfg;

@@ -533,7 +533,7 @@ describe("Config — migrateConfig v2→v3 ", () => {
   });
 
   it("CONFIG_VERSION constant is 5", () => {
-    expect(CONFIG_VERSION).toBe(13);
+    expect(CONFIG_VERSION).toBe(14);
   });
 
   it("DEFAULT_CONFIG has all v3 fields with correct defaults", () => {
@@ -1030,7 +1030,7 @@ describe("Config — migrateConfig v9→v10 (animLevel)", () => {
   });
 
   it("CONFIG_VERSION is 10", () => {
-    expect(CONFIG_VERSION).toBe(13);
+    expect(CONFIG_VERSION).toBe(14);
   });
 
   it("migrates v0 all the way to v10 including animLevel", () => {
@@ -1065,7 +1065,15 @@ describe("Config — migrateConfig v10→v11 (countdownCard2 defaults)", () => {
 });
 
 describe("Config — migrateConfig v12→v13 (Doomsday countdown)", () => {
-  it("points the primary countdown at Thursday 2026-12-17 19:00", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 1, 12, 0, 0));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("points the primary countdown at Thursday 2026-12-17 19:00 before the event", () => {
     const result = migrateConfig({
       configVersion: 12,
       countdownCardDate: "2027-01-01",
@@ -1079,12 +1087,72 @@ describe("Config — migrateConfig v12→v13 (Doomsday countdown)", () => {
     expect(result.countdownCardRecurrence).toBe("");
   });
 
-  it("does not touch configs already at v13", () => {
+  it("does not touch a custom countdown at v13", () => {
     const result = migrateConfig({
       configVersion: 13,
       countdownCardDate: "2027-01-01",
     } as Parameters<typeof migrateConfig>[0]);
     expect(result.countdownCardDate).toBe("2027-01-01");
+  });
+});
+
+describe("Config — migrateConfig v13→v14 (retire elapsed Doomsday countdown)", () => {
+  const doomsday = {
+    configVersion: 13,
+    countdownCardTitle: "🎬 הנוקמים: Doomsday",
+    countdownCardDate: "2026-12-17",
+    countdownCardTime: "19:00",
+    countdownCardRecurrence: "",
+  } as Parameters<typeof migrateConfig>[0];
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("keeps the countdown one minute before the event", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 17, 18, 59, 0));
+    const result = migrateConfig({ ...doomsday });
+    expect(result.configVersion).toBe(14);
+    expect(result.countdownCardDate).toBe("2026-12-17");
+  });
+
+  it("clears the countdown at the event time", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 17, 19, 0, 0));
+    const result = migrateConfig({ ...doomsday, countdownCardStartDate: "2026-12-01" });
+    expect(result.configVersion).toBe(14);
+    expect(result.countdownCardDate).toBe("");
+    expect(result.countdownCardTitle).toBe("");
+    expect(result.countdownCardStartDate).toBe("");
+  });
+
+  it("clears the countdown long after the event", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2027, 5, 1, 9, 0, 0));
+    expect(migrateConfig({ ...doomsday }).countdownCardDate).toBe("");
+  });
+
+  it("never overwrites a user-edited countdown after the event", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2027, 5, 1, 9, 0, 0));
+    const edited = migrateConfig({ ...doomsday, countdownCardTitle: "יום הולדת" });
+    expect(edited.countdownCardTitle).toBe("יום הולדת");
+    expect(edited.countdownCardDate).toBe("2026-12-17");
+    const recurring = migrateConfig({ ...doomsday, countdownCardRecurrence: "annual" });
+    expect(recurring.countdownCardDate).toBe("2026-12-17");
+  });
+
+  it("does not run again for configs already at v14", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2027, 5, 1, 9, 0, 0));
+    const result = migrateConfig({ ...doomsday, configVersion: 14 });
+    expect(result.countdownCardDate).toBe("2026-12-17");
+  });
+
+  it("ships no primary countdown by default", () => {
+    expect(DEFAULT_CONFIG.countdownCardDate).toBe("");
+    expect(DEFAULT_CONFIG.countdownCardTitle).toBe("");
   });
 });
 

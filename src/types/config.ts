@@ -319,10 +319,10 @@ export const DEFAULT_CONFIG: DashboardConfig = {
   birthdays: [],
   countdownLabel: "",
   countdownDate: "",
-  countdownCardTitle: "🎬 הנוקמים: Doomsday",
-  countdownCardDate: "2026-12-17",
-  countdownCardTime: "19:00",
-  countdownCardDoneMsg: "🎬 הסרט מתחיל!",
+  countdownCardTitle: "",
+  countdownCardDate: "",
+  countdownCardTime: "18:00",
+  countdownCardDoneMsg: "🎉 מזל טוב!",
   countdownCardStartDate: "",
   countdownCardRecurrence: "",
   bgImages: [],
@@ -345,7 +345,7 @@ export const DEFAULT_CONFIG: DashboardConfig = {
   countdownCard3StartDate: "",
   motivationInterval: 0,
   motivationAiHebrew: false,
-  configVersion: 13,
+  configVersion: 14,
 
   // Config v2 defaults
   newsMaxItems: 5,
@@ -390,7 +390,7 @@ export const DEFAULT_CONFIG: DashboardConfig = {
 };
 
 /** Current config schema version — bump when shape changes. */
-export const CONFIG_VERSION = 13;
+export const CONFIG_VERSION = 14;
 
 /** Type guard: checks if a string is a valid animation level. */
 export function isValidAnimLevel(v: unknown): v is DashboardConfig["animLevel"] {

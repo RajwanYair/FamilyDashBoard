@@ -57,8 +57,8 @@ async function seedConfigBeforeBoot(page: Page, seed: SeedConfig): Promise<void>
           config["autoTheme"] = false;
         }
         if (mode) config["screenMode"] = mode;
-        // Current schema + no primary countdown keeps the default Doomsday timer out of tests.
-        config["configVersion"] = 13;
+        // Current schema + no primary countdown keeps a countdown timer out of tests.
+        config["configVersion"] = 14;
         config["countdownCardDate"] = "";
         localStorage.setItem(configKey, JSON.stringify(config));
       } catch {
