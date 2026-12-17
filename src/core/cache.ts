@@ -21,24 +21,28 @@ export function cEvict(): void {
   const now = Date.now();
   const keysToRemove: string[] = [];
 
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (!k?.startsWith(LS_PREFIX)) continue;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k?.startsWith(LS_PREFIX)) continue;
 
-    try {
-      const raw = localStorage.getItem(k);
-      if (!raw) continue;
-      const entry = JSON.parse(raw) as { ts?: number };
-      if (typeof entry.ts === "number" && now - entry.ts > LS_MAX_AGE) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const entry = JSON.parse(raw) as { ts?: number };
+        if (typeof entry.ts === "number" && now - entry.ts > LS_MAX_AGE) {
+          keysToRemove.push(k);
+        }
+      } catch {
         keysToRemove.push(k);
       }
-    } catch {
-      keysToRemove.push(k);
     }
-  }
 
-  for (const k of keysToRemove) {
-    localStorage.removeItem(k);
+    for (const k of keysToRemove) {
+      localStorage.removeItem(k);
+    }
+  } catch {
+    // Storage inaccessible (privacy mode, disabled) — eviction is best-effort
   }
 }
 
@@ -96,7 +100,7 @@ export function cGetStale<T = unknown>(key: string): T | null {
     const raw = localStorage.getItem(LS_PREFIX + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { data: T };
-    return parsed.data;
+    return parsed.data ?? null;
   } catch {
     return null;
   }
