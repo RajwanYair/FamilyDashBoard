@@ -22,7 +22,14 @@ import { renderFreshnessBadge } from "../../core/freshness";
 
 /** Category labels for motivation quotes. */
 export type MotivationCategory =
-  "general" | "morning" | "shabbat" | "family" | "success" | "gratitude" | "courage" | "calm";
+  | "general"
+  | "morning"
+  | "shabbat"
+  | "family"
+  | "success"
+  | "gratitude"
+  | "courage"
+  | "calm";
 
 /**
  * M1: Source attribution for displayed quote.

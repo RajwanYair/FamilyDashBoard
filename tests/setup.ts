@@ -46,7 +46,8 @@ Object.defineProperty(globalThis, "localStorage", {
 // shares the HTMLIFrameElement prototype across test files in a fork).
 const IFRAME_PATCHED = Symbol.for("fdb.iframe-src-patched");
 const _IframeProto = globalThis.HTMLIFrameElement?.prototype as
-  (HTMLIFrameElement & { [k: symbol]: boolean }) | undefined;
+  | (HTMLIFrameElement & { [k: symbol]: boolean })
+  | undefined;
 if (_IframeProto && !_IframeProto[IFRAME_PATCHED]) {
   Object.defineProperty(_IframeProto, "src", {
     configurable: true,

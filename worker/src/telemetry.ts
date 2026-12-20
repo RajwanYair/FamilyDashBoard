@@ -45,7 +45,10 @@ export interface OtelHandle {
 // ── Internal types ─────────────────────────────────────────────────────────────
 
 type OtelAttrValue =
-  { stringValue: string } | { intValue: string } | { boolValue: boolean } | { doubleValue: number };
+  | { stringValue: string }
+  | { intValue: string }
+  | { boolValue: boolean }
+  | { doubleValue: number };
 
 interface OtelAttr {
   key: string;
