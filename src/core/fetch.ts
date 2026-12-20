@@ -680,7 +680,12 @@ export async function withRetry<T>(
  * Known error categories for fetch failures.
  */
 export type FetchErrorCategory =
-  "timeout" | "network" | "http-error" | "invalid-json" | "cors" | "unknown";
+  | "timeout"
+  | "network"
+  | "http-error"
+  | "invalid-json"
+  | "cors"
+  | "unknown";
 
 /**
  * Classify a thrown error into a FetchErrorCategory.
