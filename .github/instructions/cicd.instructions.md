@@ -16,7 +16,7 @@ description: "Use when: editing CI/CD workflows, GitHub Actions, or any YAML con
 - CI runs local binaries through `npm exec --no --`: `tsc` → `eslint` → `markdownlint-cli2` → `vitest` → `vite build`
 - Bundle size violations must `exit 1` — never use `::warning::` for size budget failures
 - Deploy via GitHub Pages on push to `main` (`deploy.yml`)
-- Release: `release.yml` auto-attaches artifacts on tags (`vX.Y.Z`)
+- Release: `release.yml` runs weekly and can be started manually for a tag (`vX.Y.Z`); it does not run on ordinary tag pushes
 - Single CI file: `ci.yml` covers all checks. `ci-v6.yml` is deleted — do not recreate it.
 
 ## Workflow Map
@@ -25,7 +25,7 @@ description: "Use when: editing CI/CD workflows, GitHub Actions, or any YAML con
 | --------------------------- | ---------------------------------------------------------------------------- | ------------------------------------- |
 | `ci.yml`                    | Quality gate for typecheck, lint, docs, tests, security, worker tests, build | push, pull_request, manual            |
 | `deploy.yml`                | Build and publish GitHub Pages artifact                                      | push to `main`, manual                |
-| `release.yml`               | Build tagged release assets and publish GitHub Release                       | tag push                              |
+| `release.yml`               | Build tagged release assets and publish GitHub Release                       | weekly Monday, manual                 |
 | `deploy-worker.yml`         | Deploy Cloudflare Worker                                                     | `worker/**` changes on `main`, manual |
 | `auto-label.yml`            | Label PRs and issues                                                         | GitHub events                         |
 | `dependabot-auto-merge.yml` | Controlled dependency automation                                             | Dependabot PR events                  |

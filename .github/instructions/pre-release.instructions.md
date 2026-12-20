@@ -138,9 +138,9 @@ git tag vX.Y.Z
 git push origin main --tags
 ```
 
-- Tag format: `vMAJOR.MINOR.PATCH` — `release.yml` auto-creates GitHub Release on push
+- Tag format: `vMAJOR.MINOR.PATCH` — `release.yml` runs weekly or on manual dispatch and publishes the selected tag
 - Attach `dist.zip`, `sw.js`, `dist/icon.svg`, the rebuilder manifest, SBOM, checksums, and Cosign bundles — handled by `release.yml` automatically
-- After tag push: verify both `release.yml` and the Pages deploy triggered from successful `ci.yml` are green
+- After tagging: dispatch `release.yml` manually for the new tag, and verify it plus the Pages deploy from successful `ci.yml` are green
 
 ---
 
