@@ -16,7 +16,7 @@ This directory contains the operational GitHub Actions workflows for build, vali
 | --------------------- | --------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------- |
 | CI                    | `ci.yml`                    | Typecheck, lint, markdownlint, tests, security scan, worker tests, production build | push, pull_request, manual            |
 | Pages Deploy          | `deploy.yml`                | Build `dist/` and publish to GitHub Pages after successful CI on `main`             | CI workflow success, manual           |
-| Release               | `release.yml`               | Re-run the production gate, build release artifacts, and publish GitHub Release     | tag push                              |
+| Release               | `release.yml`               | Re-run the production gate, build release artifacts, and publish GitHub Release     | weekly Monday, manual                 |
 | Worker Deploy         | `deploy-worker.yml`         | Deploy Cloudflare Worker from `worker/`                                             | `worker/**` changes on `main`, manual |
 | Auto Label            | `auto-label.yml`            | Apply repository labels automatically                                               | event-driven                          |
 | Dependabot Auto Merge | `dependabot-auto-merge.yml` | Controlled automation for dependency PR flow                                        | Dependabot events                     |
@@ -81,8 +81,11 @@ If a change adds a new required quality gate, add it to `ci.yml` rather than cre
 
 ## Release Workflow
 
-`release.yml` is triggered by version tags.
+`release.yml` is triggered weekly on Monday at 10:00 UTC or explicitly through **Actions > Release > Run workflow**.
 
+- scheduled runs rebuild the newest existing `vX.Y.Z` tag
+- manual runs accept an optional tag input and default to the newest existing tag
+- developers can run `gh workflow run release.yml -f tag=vX.Y.Z` for a specific release
 - it re-runs the repository's canonical production gate (`npm run check`)
 - it rejects tags that do not match `package.json` and requires successful CI and Pages runs for the exact tagged SHA
 - it runs the CI-only supply-chain checks that are not part of `npm run check`

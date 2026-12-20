@@ -23,6 +23,15 @@ const publishIndex = steps.findIndex((step) =>
 );
 
 describe("release workflow", () => {
+  it("runs weekly and supports explicit developer dispatch", () => {
+    const workflow = parse(readFileSync(workflowPath, "utf8")) as {
+      on: { schedule?: Array<{ cron: string }>; workflow_dispatch?: { inputs?: unknown } };
+    };
+
+    expect(workflow.on.schedule?.[0]?.cron).toBe("0 10 * * 1");
+    expect(workflow.on.workflow_dispatch?.inputs).toBeDefined();
+  });
+
   it("publishes only after signing and provenance steps complete", () => {
     expect(publishIndex).toBeGreaterThan(0);
     const signingIndex = steps.findIndex((step) => step.run?.includes("cosign sign-blob"));
@@ -50,6 +59,13 @@ describe("release workflow", () => {
       "dist/icon.svg",
       "sbom.json",
     ]);
+  });
+
+  it("resolves and checks out the requested or latest tag before validation", () => {
+    const resolver = steps.find((step) => step.name === "Resolve release tag");
+    expect(resolver?.run).toContain("git tag --list 'v*' --sort=-v:refname");
+    expect(resolver?.run).toContain("GITHUB_OUTPUT");
+    expect(steps.filter((step) => step.uses?.startsWith("actions/checkout@")).length).toBe(2);
   });
 
   it("validates the tag and same-SHA CI and Pages results before building", () => {

@@ -1,13 +1,19 @@
 # =============================================================================
 # Release — Build and attach dist + PWA files to GitHub Releases
-# Triggered by version tags: vX.Y.Z
+# Triggered weekly or explicitly by a developer for a specific version tag.
 # =============================================================================
 name: Release
-run-name: Release · ${{ github.ref_name }}
+run-name: Release · ${{ inputs.tag || 'latest-tag' }}
 
 on:
-  push:
-    tags: ["v*"]
+  schedule:
+    - cron: "0 10 * * 1"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to release (for example, v15.8.0). Defaults to the latest tag."
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -36,6 +42,35 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
+
+      - name: Resolve release tag
+        id: release-tag
+        shell: bash
+        run: |
+          REQUESTED_TAG="${{ inputs.tag }}"
+          if [[ -n "$REQUESTED_TAG" ]]; then
+            TAG="$REQUESTED_TAG"
+          else
+            TAG=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          fi
+          if [[ -z "$TAG" ]]; then
+            echo "::error::No version tag found"
+            exit 1
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid release tag: $TAG"
+            exit 1
+          fi
+          if ! git show-ref --verify --quiet "refs/tags/$TAG"; then
+            echo "::error::Release tag not found: $TAG"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release-tag.outputs.tag }}
           fetch-depth: 0
 
       - name: Set deterministic build timestamp

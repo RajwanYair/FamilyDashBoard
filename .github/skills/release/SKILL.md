@@ -94,7 +94,7 @@ git tag vX.Y.Z
 git push origin main --tags
 ```
 
-`release.yml` validates the tag/version, requires successful CI and Pages runs for the exact SHA, then builds and compares normalized archives before publication. It attaches `dist.zip`, checksums, Cosign bundles, `sw.js`, the signed rebuilder manifest, `dist/icon.svg`, and the SBOM.
+`release.yml` does not run on ordinary tag pushes. It runs weekly on Monday at 10:00 UTC or by manual dispatch (`gh workflow run release.yml -f tag=vX.Y.Z`). It validates the selected tag/version, requires successful CI and Pages runs for the exact SHA, then builds and compares normalized archives before publication. It attaches `dist.zip`, checksums, Cosign bundles, `sw.js`, the signed rebuilder manifest, `dist/icon.svg`, and the SBOM.
 
 ## Verification
 
