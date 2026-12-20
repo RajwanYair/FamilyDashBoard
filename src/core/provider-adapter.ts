@@ -26,6 +26,11 @@ interface CachedProviderAdapterOptions<T> {
   failureMessage?: (message: string) => string;
 }
 
+function failureStage(error: unknown): ProviderFailureStage {
+  if (error instanceof ProviderAdapterError) return error.stage;
+  return (error as { status?: unknown } | null)?.status === 429 ? "rate-limited" : "unknown";
+}
+
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -90,8 +95,7 @@ export function createCachedProviderAdapter<T>(
         }
         return { ok: true, data };
       } catch (err) {
-        const stage = err instanceof ProviderAdapterError ? err.stage : "unknown";
-        recordProviderFailure(id, stage);
+        recordProviderFailure(id, failureStage(err));
         const stale = readStaleCache<T>(cacheKey);
         const message = errorMessage(err);
         diagLog(failureLog ? failureLog(message) : `[${id}] ${message}`);

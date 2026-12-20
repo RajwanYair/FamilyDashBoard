@@ -127,6 +127,10 @@ export async function fetchWithTimeout(
 export async function fetchJSON<T = unknown>(url: string): Promise<T> {
   const short = url.length > 60 ? url.slice(0, 57) + "..." : url;
   const mode = getNetworkMode();
+  // A 429 from any hop is carried on the final error so callers can tell throttling from an outage.
+  let limited = false;
+  const failure = (message: string): Error =>
+    Object.assign(new Error(message), limited ? { status: 429 } : {});
 
   // 1. Try direct
   try {
@@ -136,6 +140,7 @@ export async function fetchJSON<T = unknown>(url: string): Promise<T> {
       recordFetchSuccess();
       return (await r.json()) as T;
     }
+    limited = r.status === 429;
   } catch {
     // Direct failed — try proxies (unless mode forbids it)
   }
@@ -146,7 +151,7 @@ export async function fetchJSON<T = unknown>(url: string): Promise<T> {
   //    the bundle; defaults to true so prod builds retain the safety net.
   if (mode === "no-proxy" || mode === "worker-only" || !__USE_PROXIES__) {
     recordFetchFailure();
-    throw new Error(`Direct fetch failed and proxy chain disabled (mode=${mode}): ${short}`);
+    throw failure(`Direct fetch failed and proxy chain disabled (mode=${mode}): ${short}`);
   }
 
   const customProxy = localStorage.getItem(LS_CUSTOM_PROXY);
@@ -166,6 +171,7 @@ export async function fetchJSON<T = unknown>(url: string): Promise<T> {
       const r = await fetchWithTimeout(proxyUrl, 12_000);
       if (!r.ok) {
         diagLog(`FDB-012: fetchJSON ${pName} HTTP ${r.status}: ${short}`);
+        limited ||= r.status === 429;
         continue;
       }
 
@@ -186,7 +192,7 @@ export async function fetchJSON<T = unknown>(url: string): Promise<T> {
   }
 
   recordFetchFailure();
-  throw new Error(`All proxies failed for: ${short}`);
+  throw failure(`All proxies failed for: ${short}`);
 }
 
 /**
@@ -674,7 +680,12 @@ export async function withRetry<T>(
  * Known error categories for fetch failures.
  */
 export type FetchErrorCategory =
-  "timeout" | "network" | "http-error" | "invalid-json" | "cors" | "unknown";
+  | "timeout"
+  | "network"
+  | "http-error"
+  | "invalid-json"
+  | "cors"
+  | "unknown";
 
 /**
  * Classify a thrown error into a FetchErrorCategory.

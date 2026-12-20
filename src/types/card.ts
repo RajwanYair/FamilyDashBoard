@@ -12,7 +12,14 @@ import type { AlertEvent } from "../core/event-bus";
 // ── Config schema ──────────────────────────────────────────────────────────
 
 export type ConfigFieldType =
-  "text" | "number" | "boolean" | "select" | "textarea" | "url" | "date" | "range";
+  | "text"
+  | "number"
+  | "boolean"
+  | "select"
+  | "textarea"
+  | "url"
+  | "date"
+  | "range";
 
 export interface ConfigSelectOption {
   value: string;

@@ -7,10 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 
 ## [Unreleased]
 
-- � **ci(release-drafter)**: the Release Drafter configuration moves to the v8 schema (`$CHANGE_*` change template, `categories[].when` and `semver-increment`, `pre-exclude`), so the "Update release draft" job no longer fails on every push and pull request
+- 🔧 **ci(release-drafter)**: the Release Drafter configuration moves to the v8 schema (`$CHANGE_*` change template, `categories[].when` and `semver-increment`, `pre-exclude`), so the "Update release draft" job no longer fails on every push and pull request
 - 🧪 **test(fetch)**: the property test for `clearFetchLocks` generates unique lock names; duplicate names made it fail intermittently and failed the `main` CI run (which skipped the Pages deploy)
-- �🔒 **ci(release)**: the rebuild verifier now verifies the release's Sigstore bundles (`dist.zip`, `sw.js`, rebuilder manifest) against the release workflow identity, verifies the build-provenance attestation, and checks that tampered and wrong-identity artefacts are rejected
+- 🔒 **ci(release)**: the rebuild verifier now verifies the release's Sigstore bundles (`dist.zip`, `sw.js`, rebuilder manifest) against the release workflow identity, verifies the build-provenance attestation, and checks that tampered and wrong-identity artefacts are rejected
 - ✨ **feat(core)**: a display that slept for more than 30 minutes refreshes every card once when it wakes (`onWakeRefresh`), without reloading the page
+- ✨ **feat(core)**: an HTTP 429 from any fetch hop is now recorded as a distinct `rate-limited` provider failure stage (visible in the diagnostics overlay) instead of an unknown failure
 - 🔒 **fix(calendar)**: private calendar feed URLs (credentials, secret token or long opaque path segment) are no longer sent through third-party CORS proxies; the dashboard logs `FDB-028` and uses only the direct fetch and the owner's Worker
 - 🔒 **fix(config)**: share links (`#cfg=`) no longer include `calendarUrls`
 - ✨ **feat(core)**: provider toasts follow incidents — one opening toast and one recovery toast per incident, silent degraded-to-down escalation, and no provider toasts while the device is offline
