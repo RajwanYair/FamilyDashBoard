@@ -12,7 +12,7 @@
         "node": ">=22.19.0"
     },
     "dependencies": {
-        "hono": "^5.0.3",
+        "hono": "^5.0.6",
         "valibot": "^1.6.0"
     },
     "devDependencies": {
